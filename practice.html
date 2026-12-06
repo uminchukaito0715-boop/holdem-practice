@@ -797,14 +797,8 @@ renderHist();start();
 /* ===== 練習の切り替え（実践問題／プリフロップ表ドリル） ===== */
 #pf-drill[hidden]{display:none!important}
 /* ドリル */
-#pf-drill .pf-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 0 8px;font-size:13px}
-#pf-drill .pf-stat{display:flex;gap:14px}
-#pf-drill .pf-stat b{font-family:'Alfa Slab One',sans-serif;font-weight:400;color:#ff5a5f;font-size:15px}
-#pf-drill .pf-weak{width:100%;color:var(--text-secondary);font-size:12px}
-#poker-trainer #pf-drill .table.pf-felt{min-height:290px}
 #pf-drill .pf-none{margin-top:46px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.75);font-size:12px}
 #pf-drill .pf-cap{margin:0;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.2em}
-#pf-drill .pf-acts{display:grid;gap:8px;margin-top:16px}
 #pf-drill .pf-a{min-height:52px;font-size:15px}
 #pf-drill .pf-fold,#pf-drill .pf-check{background:linear-gradient(180deg,#4a4a52,#26262b)!important;color:#fff!important}
 #pf-drill .pf-call,#pf-drill .pf-limp{background:linear-gradient(180deg,#fff,#e4e4df)!important;color:#111!important}
@@ -813,12 +807,6 @@ renderHist();start();
 #pf-drill .pf-a:disabled{opacity:.35}
 #pf-drill .pf-a.good{opacity:1!important;outline:4px solid #3ddc84;outline-offset:2px}
 #pf-drill .pf-a.bad{opacity:1!important;outline:4px solid #ff5a5f;outline-offset:2px}
-#pf-drill .pf-res:not(:empty){margin-top:16px;background:var(--surface-1);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 5px 0 #000;border-radius:16px;padding:14px}
-#pf-drill .pf-verdict{font-family:'Alfa Slab One','M PLUS Rounded 1c',sans-serif;font-size:26px;text-shadow:0 2px 0 #000}
-#pf-drill .pf-verdict.ok{color:#5cf09a}
-#pf-drill .pf-verdict.ng{color:#ff5a5f}
-#pf-drill .pf-ans{margin:6px 0 4px!important;font-size:14px}
-#pf-drill .pf-why{margin:0 0 12px!important;font-size:14px;line-height:1.7;color:var(--text-secondary)}
 /* 13×13の表 */
 #poker-trainer .pf-grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;background:#000;border:2px solid #000;border-radius:8px;overflow:hidden}
 #poker-trainer .pf-grid i{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-style:normal;font-size:clamp(7px,2.2vw,11px);font-weight:900;letter-spacing:-.04em;line-height:1}
@@ -828,16 +816,9 @@ renderHist();start();
 #poker-trainer .pf-lg span{display:inline-flex;align-items:center;gap:5px}
 #poker-trainer .pf-lg b{width:12px;height:12px;border-radius:3px;border:1px solid rgba(255,255,255,.4)}
 #poker-trainer .pf-src{margin-top:8px!important;font-size:10.5px;color:var(--text-muted);line-height:1.6}
-#poker-trainer #pf-next{background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);color:#fff}
 
 
 /* ===== ヨコサワ式 ===== */
-#pf-drill .yk-tabs{display:flex;gap:6px;margin:0 0 8px;align-items:center}
-#pf-drill .yk-tabs.sm span{font-size:12px;font-weight:900;color:var(--text-secondary);margin-right:4px}
-#poker-trainer #pf-drill .yk-tab{flex:1;min-height:40px;padding:0 6px;font-size:13px;border-radius:12px;box-shadow:0 3px 0 #000;background:#1b1b20;border-color:rgba(255,255,255,.5)}
-#poker-trainer #pf-drill .yk-tabs.sm .yk-tab{flex:0 0 72px;min-height:32px;font-size:12px}
-#poker-trainer #pf-drill .yk-tab.on{background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);border-color:#fff}
-#poker-trainer #pf-drill .table.pf-felt.rank{height:190px;min-height:0}
 #pf-drill .pf-felt.rank .pt-center,#pf-drill .pf-felt.rank #pf-me{display:none}
 #pf-drill .pf-acts.yk-rk{grid-template-columns:repeat(4,minmax(0,1fr))}
 #poker-trainer #pf-drill .pf-acts.yk-rk .pf-a{min-height:46px;font-size:13px;border-color:#111}
@@ -871,10 +852,57 @@ renderHist();start();
 #poker-trainer #pf-drill #pf-seats.n9 .pt-backs{margin-bottom:-9px}
 #poker-trainer #pf-drill #pf-seats .pt-bet{font-size:12px}
 #pf-drill .pf-felt.rank #pf-seats{display:none}
-/* 答えたあとの「次の問題」：画面の下に固定して、親指ですぐ押せるようにする */
-#poker-trainer #pf-drill{padding-bottom:84px}
-#poker-trainer #pf-drill #pf-next{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-  width:min(520px,calc(100% - 32px))!important;min-height:58px;margin:0!important;font-size:18px;border-radius:999px;box-shadow:0 0 0 2px #000,0 6px 0 #000,0 10px 24px rgba(0,0,0,.6)}
+
+/* ===== 表ドリル：1画面に収める形（高さは drill.js の fit() が画面の下までに合わせる） ===== */
+#pf-drill{position:relative}
+#pf-drill .pf-wrap{height:100%;display:flex;flex-direction:column;gap:6px;min-height:0}
+#pf-drill .pf-bar{flex:none;display:flex;flex-direction:column;gap:5px}
+#pf-drill .pf-modes{display:flex;flex-direction:column;gap:5px}
+#pf-drill .yk-tabs{display:flex;gap:5px;align-items:center}
+#poker-trainer #pf-drill .yk-tab{flex:1;min-width:0;min-height:32px;padding:0 6px;font-size:12px;border-radius:10px;box-shadow:0 2px 0 #000;background:#1b1b20;border-color:rgba(255,255,255,.5);white-space:nowrap}
+#poker-trainer #pf-drill .yk-tab.on{background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);border-color:#fff}
+#pf-drill .yk-n{display:flex;gap:4px;flex:0 0 auto}
+#poker-trainer #pf-drill .yk-n .yk-tab{flex:0 0 48px}
+#pf-drill .pf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-secondary)}
+#pf-drill .pf-stat b{font-family:'Alfa Slab One',sans-serif;font-weight:400;color:#ff5a5f;font-size:14px}
+#poker-trainer #pf-drill .pf-rules{min-height:26px;padding:0 10px;font-size:11.5px;border-radius:999px;background:#111;border:1.5px solid #fff;box-shadow:0 2px 0 #000}
+/* 卓：残った高さに合わせて伸び縮み（席は％で置いているので形が崩れない） */
+#poker-trainer #pf-drill .table.pf-felt{flex:1 1 0;height:auto;min-height:150px;margin:30px 30px 34px}
+#poker-trainer #pf-drill .table.pf-felt.rank{flex:1 1 0;height:auto;min-height:110px;margin:6px 40px 40px}
+/* 下：問題文・答えのボタン・答えたあとの結果 */
+#pf-drill .pf-bottom{flex:none;display:flex;flex-direction:column;gap:6px}
+#pf-drill .pf-bottom .pt-sit{margin:0!important;padding:7px 12px;font-size:13px;line-height:1.5}
+#pf-drill .pf-acts{display:grid;gap:6px;margin:0}
+#poker-trainer #pf-drill .pf-a{min-height:46px;font-size:15px}
+#poker-trainer #pf-drill .pf-acts.yk-rk .pf-a{min-height:40px;font-size:12.5px}
+#pf-drill .pf-res{padding:9px 12px;border-radius:14px;background:var(--surface-1);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 4px 0 #000}
+#pf-drill .pf-res[hidden]{display:none}
+#pf-drill .pf-rline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#pf-drill .pf-verdict{font-family:'Alfa Slab One','M PLUS Rounded 1c',sans-serif;font-size:20px;text-shadow:0 2px 0 #000}
+#pf-drill .pf-verdict.ok{color:#5cf09a}
+#pf-drill .pf-verdict.ng{color:#ff5a5f}
+#pf-drill .pf-ans{margin:0!important;font-size:13px}
+#pf-drill .pf-why{margin:3px 0 8px!important;font-size:12.5px;line-height:1.55;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pf-drill .pf-rbtn{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+#poker-trainer #pf-drill .pf-see{min-height:44px;font-size:13px;border-radius:12px;background:#111;border:1.5px solid #fff;box-shadow:0 3px 0 #000}
+#poker-trainer #pf-drill .pf-next{min-height:44px;font-size:16px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);color:#fff}
+/* 下から出る小窓（表・ルール） */
+#pf-drill .pf-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#pf-drill .pf-sh{width:min(560px,100%);max-height:84vh;display:flex;flex-direction:column;background:#16161b;border:2px solid #fff;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 0 0 2px #000}
+#pf-drill .pf-shh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;font-size:15px;font-weight:900;color:#fff;border-bottom:1.5px solid rgba(255,255,255,.15)}
+#poker-trainer #pf-drill .pf-x{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#111;border:2px solid #fff;font-size:16px}
+#pf-drill .pf-shb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+#pf-drill .pf-shb .pf-why{display:block;-webkit-line-clamp:unset;overflow:visible;margin-bottom:10px!important}
+#pf-drill .pf-shb .pf-ans{margin:0 0 4px!important;font-size:14px}
+#poker-trainer #pf-drill .pf-reset{margin-top:14px;min-height:38px;font-size:12.5px;padding:0 14px;border-radius:999px;background:#111;border:1.5px solid #fff}
+@media (max-height:700px){#poker-trainer #pf-drill .pf-a{min-height:42px;font-size:14px}#poker-trainer #pf-drill .yk-tab{min-height:30px}}
+/* 卓が小さくなっても、自分の手札と名札が近くの席にかぶらないように少し小さくする */
+#poker-trainer #pf-drill .pt-hero .cd{width:40px;height:56px;font-size:20px}
+#poker-trainer #pf-drill .pt-hero .cd>span{font-size:16px}
+#poker-trainer #pf-drill .pt-hero{bottom:-22px}
+#poker-trainer #pf-drill .pt-hero .pt-plate{transform:scale(.88);margin-top:-4px}
+#poker-trainer #pf-drill .pf-felt.rank .pt-hero .cd{width:56px;height:78px;font-size:26px}
+#poker-trainer #pf-drill .pf-felt.rank .pt-hero .cd>span{font-size:22px}
 /* ===== レンジ分析（1画面に収める形。高さは rs-ui.js の fit() が画面に合わせる。配置は 2026-12-06 にユーザーの見本どおり、見た目はアプリに合わせた） ===== */
 #poker-trainer.pf-mode>#pf-rs:not([hidden]){display:block!important}
 #pf-rs[hidden]{display:none!important}
@@ -954,6 +982,105 @@ renderHist();start();
 #poker-trainer #pf-rs .rs-again{min-height:30px;padding:0 10px;font-size:12px;border-radius:999px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);border:1.5px solid #fff;box-shadow:0 2px 0 #000;white-space:nowrap}
 #pf-rs .rs-dice{flex:none;width:58px;text-align:center;font-size:28px;line-height:1}
 #poker-trainer #pf-rs .rs-bopt.rnd{border-style:dashed}
+/* ===== 実践問題を1画面に収める（hands-fit.js が #poker-trainer に hands-mode を付けている間だけ効く） ===== */
+#poker-trainer.hands-mode{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#poker-trainer.hands-mode>*{flex:none}
+#poker-trainer.hands-mode>.pt-top,#poker-trainer.hands-mode>.pt-sub{margin-bottom:4px}
+/* 上の行：ハンド何問目・合計点・見返す */
+#poker-trainer.hands-mode .hf-prog{margin-bottom:4px!important;align-items:center;gap:8px}
+#poker-trainer .hf-hb{display:none}
+#poker-trainer.hands-mode .hf-hb{display:inline-flex}
+#poker-trainer .hf-open{align-items:center;min-height:26px;padding:0 10px;font-size:11.5px;border-radius:999px;background:#111;border:1.5px solid #fff;box-shadow:0 2px 0 #000;white-space:nowrap}
+/* 場面の札は1行に（はみ出す分は横に動かせる） */
+#poker-trainer.hands-mode #pt-info{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:0}
+#poker-trainer.hands-mode #pt-info::-webkit-scrollbar{display:none}
+#poker-trainer.hands-mode #pt-info .chip{flex:none;font-size:11.5px}
+/* 卓：残りの高さに合わせて伸び縮み */
+#poker-trainer.hands-mode .table.pt-felt{flex:1 1 0;height:auto;min-height:210px;margin:40px 34px 34px}
+/* ここまでの流れ：最後の1行だけ */
+#poker-trainer.hands-mode .pt-story{margin:0;padding:6px 10px}
+#poker-trainer.hands-mode .pt-story .pt-sh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+#poker-trainer.hands-mode .pt-story .pt-sh b{flex:1;font-size:12px}
+#poker-trainer.hands-mode #pt-slog .pt-sl{display:none}
+#poker-trainer.hands-mode #pt-slog .pt-sl:last-child,#poker-trainer.hands-mode #pt-slog .pt-sl:has(+ .pt-turn){display:flex;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#poker-trainer.hands-mode #pt-slog .pt-turn{display:none}
+#poker-trainer .pt-story .hf-open{display:none}
+#poker-trainer.hands-mode .pt-story .hf-open{display:inline-flex}
+/* 状況の文は2行まで */
+#poker-trainer.hands-mode #pt-sit{margin:6px 0 0!important;padding:7px 12px;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 操作：フォールド・チェック／コールを1行、金額・ベット・オールインを1行に */
+#poker-trainer.hands-mode #pt-ctl{margin-top:6px!important}
+#poker-trainer.hands-mode #pt-ctl .ab{min-height:42px;font-size:14px}
+#poker-trainer.hands-mode #pt-rz{margin-top:6px!important;display:flex!important;flex-wrap:nowrap;gap:6px;align-items:stretch}
+#poker-trainer.hands-mode #pt-rz[style*="display: none"]{display:none!important}
+#poker-trainer.hands-mode #pt-rzl{display:none}
+#poker-trainer.hands-mode #pt-rz>div{flex:1 1 auto;min-width:0;gap:6px!important}
+#poker-trainer.hands-mode #pt-amt{height:42px!important}
+#poker-trainer.hands-mode #pt-rz #pt-bR{min-width:72px!important}
+#poker-trainer.hands-mode #pt-bA{width:auto!important;margin:0!important;flex:0 0 auto;padding:0 10px;font-size:12.5px!important;white-space:nowrap}
+#poker-trainer.hands-mode #pt-err{position:absolute;left:16px;right:16px;bottom:calc(58px + env(safe-area-inset-bottom,0px));margin:0!important;min-height:0!important;text-align:center;pointer-events:none}
+#poker-trainer.hands-mode #pt-err:empty{display:none}
+/* 小窓（結果・ここまでの流れ・見返す） */
+#poker-trainer .hf-scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#poker-trainer .hf-scrim[hidden]{display:none}
+#poker-trainer:not(.hands-mode) .hf-scrim{display:none}
+#poker-trainer .hf-sheet{width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;background:#16161b;border:2px solid #fff;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 0 0 2px #000;padding-bottom:env(safe-area-inset-bottom,0px)}
+#poker-trainer .hf-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px 8px;border-bottom:1.5px solid rgba(255,255,255,.15)}
+#poker-trainer .hf-head b{flex:1;font-size:15px;font-weight:900;color:#fff}
+#poker-trainer .hf-x{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#111;border:2px solid #fff;font-size:16px}
+#poker-trainer .hf-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 14px 12px}
+@media (max-height:700px){#poker-trainer.hands-mode .table.pt-felt{margin:36px 30px 30px}#poker-trainer.hands-mode #pt-ctl .ab{min-height:40px}}
+/* 卓が小さくなっても、場のカードと自分の手札が重ならないように小さめにする */
+#poker-trainer.hands-mode .pt-center{top:24%;gap:5px}
+#poker-trainer.hands-mode .pt-board{gap:3px}
+#poker-trainer.hands-mode .pt-board .cd{width:34px;height:48px;font-size:16px;border-radius:5px}
+#poker-trainer.hands-mode .pt-board .cd>span{font-size:13px}
+#poker-trainer.hands-mode .pt-hero{bottom:-22px}
+#poker-trainer.hands-mode .pt-hand .cd{width:40px;height:56px;font-size:19px}
+#poker-trainer.hands-mode .pt-hand .cd>span{font-size:16px}
+#poker-trainer.hands-mode .pt-hero .pt-plate{transform:scale(.88);margin-top:-4px}
+/* ここまでの流れ：最後の1行とボタンを1行に並べる（見出しの文字は出さない） */
+#poker-trainer.hands-mode .pt-story{display:flex;align-items:center;gap:6px;padding:5px 8px}
+#poker-trainer.hands-mode .pt-story #pt-slog{order:-1;flex:1;min-width:0}
+#poker-trainer.hands-mode .pt-story .pt-sh{margin:0;flex:none;gap:4px}
+#poker-trainer.hands-mode .pt-story .pt-sh b{display:none}
+#poker-trainer.hands-mode .pt-story #pt-skip,#poker-trainer.hands-mode .pt-story .hf-open{min-height:26px;padding:0 8px;font-size:11px}
+#poker-trainer.hands-mode #pt-slog .pt-sl{gap:6px;font-size:12px;margin:0;padding:0;border:0}
+#poker-trainer.hands-mode #pt-slog .pt-sl b{flex:none}
+#poker-trainer.hands-mode #pt-slog .pt-sl .pt-sc .cd{width:18px;height:24px;font-size:10px;margin-right:1px}
+#poker-trainer.hands-mode #pt-slog .pt-sl .pt-sc .cd>span{font-size:9px}
+#poker-trainer.hands-mode #pt-slog .pt-sl>b{display:none}
+/* ===== 結果のページ（答えたら卓のかわりに出る。hands-fit.js が #poker-trainer に hf-result を付ける） ===== */
+#poker-trainer #hf-page{display:none}
+#poker-trainer.hands-mode.hf-result #hf-page:not([hidden]){display:flex;flex:1 1 0;min-height:0;flex-direction:column;gap:8px}
+#poker-trainer.hands-mode.hf-result>#pt-info,#poker-trainer.hands-mode.hf-result>#pt-tbl,#poker-trainer.hands-mode.hf-result>#pt-story,#poker-trainer.hands-mode.hf-result>#pt-sit,#poker-trainer.hands-mode.hf-result>#pt-ctl,#poker-trainer.hands-mode.hf-result>#hf-again{display:none!important}
+#hf-page .hf-ph{flex:none;display:flex;align-items:center;gap:10px}
+#poker-trainer #hf-page .hf-back{flex:none;min-height:34px;padding:0 12px;font-size:12.5px;border-radius:999px;background:#111;border:1.5px solid #fff;box-shadow:0 2px 0 #000}
+#hf-page .hf-pt{font-size:16px;font-weight:900;color:#fff}
+/* 場面のまとめ：手札・ボード・場面の札 */
+#hf-page .hf-pscene{flex:none;padding:8px 10px;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2fa874 0%,#1e8257 45%,#135c3c 85%);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 4px 0 #000}
+#hf-page .hf-scards{display:flex;gap:14px;align-items:flex-end}
+#hf-page .hf-scards small{display:block;margin-bottom:3px;font-size:11px;font-weight:900;color:rgba(255,255,255,.85)}
+#hf-page .hf-sh,#hf-page .hf-sb{display:flex;gap:3px}
+#poker-trainer #hf-page .hf-scards .cd{margin:0;width:32px;height:45px;font-size:15px;border-radius:5px;transform:none}
+#poker-trainer #hf-page .hf-scards .cd>span{font-size:12px}
+#poker-trainer #hf-page .hf-scards .cd.e{display:none}
+#hf-page .hf-schips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#hf-page .hf-schips .chip{font-size:11px}
+/* 結果と解説・流れ（ここだけ枠の中で動く） */
+#hf-page .hf-pbody{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+#hf-page .hf-pres #pt-res{margin:0!important}
+#hf-page .hf-pres #pt-res>div[style]{margin-top:0!important}
+#hf-page .hf-pstory{padding:8px 10px;border-radius:12px;background:var(--surface-1);border:1.5px solid rgba(255,255,255,.25)}
+#hf-page .hf-psh{margin:0 0 4px!important;font-size:12px;font-weight:900;color:var(--text-secondary)}
+#hf-page .hf-pslog .pt-turn{display:none}
+#hf-page .hf-pfoot{flex:none}
+#poker-trainer #hf-page #pt-next{width:100%!important;margin:0!important;min-height:52px;font-size:17px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);color:#fff}
+/* 卓に戻ったときの「結果を見る」 */
+#poker-trainer #hf-again{display:none}
+#poker-trainer.hands-mode #hf-again:not([hidden]){display:block;margin-top:6px}
+#poker-trainer #hf-again .hf-see{width:100%;min-height:48px;font-size:16px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);color:#fff}
+#poker-trainer.hands-mode.hf-answered #pt-ctl{display:none!important}
 /* ===== 練習モードのメニュー ===== */
 #poker-trainer.m-menu>:not(.pt-top):not(.pt-title):not(#pt-menu){display:none!important}
 #poker-trainer.pf-mode>:not(.pt-top):not(.pt-sub):not(#pf-drill):not(#pf-rs){display:none!important}
@@ -982,6 +1109,21 @@ renderHist();start();
 #poker-trainer .pt-sub{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
 #poker-trainer #pt-home{flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;background:#111;border-color:#fff;box-shadow:0 0 0 2px #000,0 3px 0 #000}
 #poker-trainer .pt-sub b{font-size:20px;font-weight:900;text-shadow:0 2px 0 #000}
+/* メニューを画面の高さに合わせる（nav.js の menuFit が #poker-trainer の高さを決める） */
+#poker-trainer.m-menu{display:flex;flex-direction:column;overflow:hidden}
+#poker-trainer.m-menu>*{flex:none}
+#poker-trainer.m-menu>.pt-title{margin-bottom:6px}
+#poker-trainer.m-menu #pt-menu{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-bottom:4px}
+#poker-trainer.m-menu #pt-menu .mn-h{margin:10px 0 6px}
+#poker-trainer.m-menu #pt-menu .mn-h:first-child{margin-top:2px}
+#poker-trainer #pt-menu .mn-big{flex:1 1 0;min-height:64px;max-height:150px}
+#poker-trainer.m-menu #pt-menu .mn-big:last-child{margin-bottom:0}
+#poker-trainer.mn-short>.pt-title{font-size:22px}
+#poker-trainer.mn-short #pt-menu .mn-big{padding:10px 14px;margin-bottom:10px}
+#poker-trainer.mn-short #pt-menu .mn-tx span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#poker-trainer.mn-short #pt-menu .mn-ic{width:44px;height:44px;font-size:24px}
+#poker-trainer.mn-tiny #pt-menu .mn-tx span{display:none}
+#poker-trainer.mn-tiny>.pt-title small{display:none}
 </style>
 <script>
 /* =====================================================================
@@ -1223,29 +1365,39 @@ function seatsHTML(Q){
       else bet=blind(p);
       s+=`<div class="pt-s ${st}" style="${at(k,50)}"><div class="pt-backs"><span class="cd bk"></span><span class="cd bk"></span></div><div class="pt-av">${esc(p)}</div><div class="pt-say">${say}</div></div>`;
       if(bet)s+=chip(k,bet);
-    }else if(blind(p))s+=`<div class="pt-bet" style="left:50%;top:66%"><i></i>${blind(p)}</div>`;
+    }else if(blind(p))s+=`<div class="pt-bet" style="left:50%;top:58%"><i></i>${blind(p)}</div>`;
     if(p==='BTN')s+=`<div class="pt-dl" style="${at(k+(k?.35:.6),k?34:30)}">D</div>`;
   }
   return s;
 }
 
-/* ---- ドリル画面 ---- */
-let Q=null,done=false;
+/* ---- ドリル画面（1画面に収める形）：上に切りかえ、真ん中に卓、下に問題文と答えのボタン。
+   答えると、ボタンの場所が「正解・理由・表を見る・次の問題」に変わる。表・ルール・記録のリセットは下から出る小窓 ---- */
+let Q=null,done=false,lastRes=null;
 function stats(){
   const s=cur(),pct=s.n?Math.round(s.ok/s.n*100):0;
-  $('pf-stat').innerHTML=`<span>正解 <b>${s.ok}</b> / ${s.n}（${pct}%）</span><span>連続 <b>${s.streak}</b>（最高 ${s.best}）</span>`;
+  $('pf-stat').innerHTML=`正解 <b>${s.ok}</b>/${s.n}（${pct}%）・連続 <b>${s.streak}</b>`;
 }
 function head(){
   const b=(k,v,l)=>`<button type="button" class="yk-tab${String(ST[k])===String(v)?' on':''}" data-set="${k}" data-v="${v}">${l}</button>`;
   $('pf-modes').innerHTML=`<div class="yk-tabs">${b('game','ring','リング')}${b('game','tour','トーナメント')}</div>`+
-    `<div class="yk-tabs">${b('mode','rank','ハンドランク')}${b('mode','act','プリフロップアクション')}</div>`+
-    (ST.mode==='act'?`<div class="yk-tabs sm"><span>参加人数</span>${b('n',6,'6人')}${b('n',9,'9人')}</div>`:'');
+    `<div class="yk-tabs">${b('mode','rank','ハンドランク')}${b('mode','act','アクション')}${ST.mode==='act'?`<span class="yk-n">${b('n',6,'6人')}${b('n',9,'9人')}</span>`:''}</div>`;
 }
+function fit(){
+  const box=$('pf-drill');if(!box||box.hidden)return;
+  const top=box.getBoundingClientRect().top+window.scrollY,root=document.getElementById('poker-trainer');
+  const pb=root?parseFloat(getComputedStyle(root).paddingBottom)||0:0;
+  box.style.height=Math.max(440,window.innerHeight-top-pb)+'px';
+}
+function sheet(title,body){
+  $('pf-sheet').innerHTML=`<div class="pf-scrim" data-close="1"><div class="pf-sh" role="dialog" aria-label="${esc(title)}"><div class="pf-shh"><b>${esc(title)}</b><button type="button" class="pf-x" data-close="1" aria-label="閉じる">×</button></div><div class="pf-shb">${body}</div></div></div>`;
+}
+const closeSheet=()=>{$('pf-sheet').innerHTML=''};
 function show(){
   const g=ST.game,D=G[g];
-  Q=ST.mode==='rank'?makeRank(g):makeAct(g);done=false;
+  Q=ST.mode==='rank'?makeRank(g):makeAct(g);done=false;lastRes=null;
   Q.hand=H[Q.k];Q.cards=cardsOf(Q.hand);
-  head();stats();
+  head();stats();closeSheet();
   const felt=$('pf-felt');
   if(Q.type==='rank'){
     felt.classList.add('rank');
@@ -1267,46 +1419,59 @@ function show(){
     $('pf-acts').innerHTML=acts.map(a=>`<button class="ab pf-a pf-${a}" data-a="${a}">${ACT_JP[a]}</button>`).join('');
   }
   $('pf-hand').innerHTML=Q.cards.map(card).join('');
-  $('pf-res').innerHTML='';$('pf-next').style.display='none';
-  $('pf-more').innerHTML=`<summary>ランク表とルールを見る（${D.name}）</summary>${rankGrid(g,-1)}${rules(g)}`;
+  $('pf-acts').hidden=false;$('pf-res').hidden=true;$('pf-res').innerHTML='';
+  fit();
 }
 function answer(a){
   if(done)return;done=true;
-  const g=Q.g,D=G[g];let ok,res;
+  const g=Q.g,D=G[g];let ok,head1,why,more;
   if(Q.type==='rank'){const r=D.YK[Q.k];ok=[String(r)];
-    res=`<p class="pf-ans">正解：<b>${D.RK[r].l}</b>（${esc(Q.hand)}）</p><p class="pf-why">${esc(D.RK[r].d)}。</p>${rankGrid(g,Q.k)}`;}
+    head1=`正解：<b>${esc(D.RK[r].l)}</b>（${esc(Q.hand)}）`;why=D.RK[r].d+'。';
+    more=`<p class="pf-ans">${head1}</p><p class="pf-why">${esc(why)}</p>${rankGrid(g,Q.k)}`;}
   else{const d=decide(g,Q.n,Q.me,Q.op,Q.k);ok=d.ok;
-    res=`<p class="pf-ans">正解：<b>${ACT_JP[d.a]}</b>（${esc(Q.hand)}・${D.RK[d.r].l}）</p><p class="pf-why">${d.why.map(esc).join('<br>')}</p>${seatTable(g,Q.n,Q.me,Q.op)}${actGrid(g,Q.n,Q.me,Q.op,Q.k)}`;}
+    head1=`正解：<b>${ACT_JP[d.a]}</b>（${esc(Q.hand)}・${esc(D.RK[d.r].l)}）`;why=d.why[0];
+    more=`<p class="pf-ans">${head1}</p><p class="pf-why">${d.why.map(esc).join('<br>')}</p>${seatTable(g,Q.n,Q.me,Q.op)}${actGrid(g,Q.n,Q.me,Q.op,Q.k)}`;}
   const right=ok.includes(a),s=cur();
   s.n++;if(right){s.ok++;s.streak++;s.best=Math.max(s.best,s.streak)}else s.streak=0;save();stats();
-  document.querySelectorAll('#pf-acts .pf-a').forEach(x=>{x.disabled=true;if(ok.includes(x.dataset.a))x.classList.add('good');if(x.dataset.a===a&&!right)x.classList.add('bad')});
-  $('pf-res').innerHTML=`<div class="pf-verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</div>${res}`;
-  $('pf-next').style.display='block';
+  lastRes={right,more};
+  $('pf-acts').hidden=true;
+  $('pf-res').innerHTML=`<div class="pf-rline"><span class="pf-verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</span><span class="pf-ans">${head1}</span></div>
+    <p class="pf-why">${esc(why)}</p>
+    <div class="pf-rbtn"><button type="button" class="pf-see" data-see="1">表を見る</button><button type="button" class="ab pf-next" data-next="1">次の問題 ▶</button></div>`;
+  $('pf-res').hidden=false;
 }
 
 function mount(){
   const root=document.getElementById('poker-trainer');if(!root)return;
   const box=document.getElementById('pf-drill');
-  box.innerHTML=`<div id="pf-modes"></div><div class="pf-top"><div id="pf-stat" class="pf-stat"></div></div>
+  box.innerHTML=`<div class="pf-wrap">
+    <div class="pf-bar"><div id="pf-modes" class="pf-modes"></div>
+      <div class="pf-top"><span id="pf-stat" class="pf-stat"></span><button type="button" class="pf-rules" data-rules="1">表とルール</button></div></div>
     <div id="pf-felt" class="table pt-felt pf-felt">
       <div id="pf-opps" class="pt-opps"></div>
       <div id="pf-seats"></div>
       <div class="pt-center"><div class="pt-pot" id="pf-pot"></div><p class="pf-cap" id="pf-cap">プリフロップ</p></div>
       <div class="pt-hero"><div id="pf-hand" class="pt-hand"></div><div id="pf-me" class="pt-plate me"></div></div>
     </div>
-    <p id="pf-sit" class="pt-sit"></p>
-    <div id="pf-acts" class="pf-acts"></div>
-    <div id="pf-res" class="pf-res"></div>
-    <button id="pf-next" class="ab" style="width:100%;margin-top:12px;display:none">次の問題 ▶</button>
-    <details id="pf-more" class="yk-more"></details>
-    <button id="pf-reset" style="margin-top:18px;min-height:40px;font-size:13px;padding:0 14px">ドリルの記録をリセット</button>`;
+    <div class="pf-bottom">
+      <p id="pf-sit" class="pt-sit"></p>
+      <div id="pf-acts" class="pf-acts"></div>
+      <div id="pf-res" class="pf-res" hidden></div>
+    </div>
+  </div><div id="pf-sheet"></div>`;
   box.addEventListener('click',e=>{
     const t=e.target.closest('[data-set]');
     if(t){const k=t.dataset.set,v=k==='n'?+t.dataset.v:t.dataset.v;if(ST[k]!==v){ST[k]=v;save();show()}return}
+    if(e.target.closest('[data-next]')){show();return}
+    if(e.target.closest('[data-see]')&&lastRes){sheet(lastRes.right?'正解！ 表で確かめる':'ざんねん　表で確かめる',lastRes.more);return}
+    if(e.target.closest('[data-rules]')){const g=ST.game;sheet(`ランク表とルール（${G[g].name}）`,`${rankGrid(g,-1)}${rules(g)}<button type="button" class="pf-reset" data-reset="1">ドリルの記録をリセット</button>`);return}
+    if(e.target.closest('[data-reset]')){if(!confirm('ドリルの正解数と記録を消します（リング・トーナメントとも）。よろしいですか？'))return;ST.st={};save();stats();closeSheet();return}
+    const c=e.target.closest('[data-close]');if(c){if(c.classList.contains('pf-scrim')&&e.target!==c)return;closeSheet();return}
     const b=e.target.closest('.pf-a');if(b)answer(b.dataset.a);
   });
-  $('pf-next').onclick=()=>{show();box.scrollIntoView({block:'start',behavior:'smooth'})};
-  $('pf-reset').onclick=()=>{if(!confirm('ドリルの正解数と記録を消します（リング・トーナメントとも）。よろしいですか？'))return;ST.st={};save();stats()};
+  addEventListener('resize',fit);
+  new MutationObserver(()=>{if(box.hidden)closeSheet();fit()}).observe(box,{attributes:true,attributeFilter:['hidden']});
+  addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
   show();
 }
 mount();
@@ -1512,6 +1677,106 @@ window.PokerTrainer=Object.assign(window.PokerTrainer||{},{rs:{compute:(p,t,s)=>
 })();
 </script>
 <script>
+/* ===== 実践問題を1画面に収める（2026-12-07） =====
+   実践問題の部品（poker-trainer.orig.html の中身）はそのまま使い、画面に出ている間だけ #poker-trainer に hands-mode を付けて並べ方を変える。
+   ・卓が残りの高さに合わせて伸び縮みする。「ここまでの流れ」は最後の1行だけ出し、「流れを見る」で全部を小窓に出す
+   ・答えたら「結果のページ」に切りかわる（hf-result）。点数・答え・場面のまとめ・解説・流れの全文・「次のハンドへ」。
+     「← 問題に戻る」かスマホの戻るで、答えた直後の卓に戻れる（そこから「結果を見る」でまた結果のページへ）
+   ・「見返す」（履歴・リセット）は上の行のボタンから小窓で開く
+   問題の中身・判定・点数・記録の処理には触らない。 */
+(function(){
+"use strict";
+const root=document.getElementById('poker-trainer');if(!root)return;
+const $=id=>document.getElementById(id);
+const res=$('pt-res'),next=$('pt-next'),story=$('pt-story'),slog=$('pt-slog'),prog=$('pt-prog'),ctl=$('pt-ctl');
+if(!res||!next||!story||!slog||!prog||!ctl)return;
+
+/* 小窓の入れ物（hands-mode のときだけ出る） */
+function mk(id,title){
+  const d=document.createElement('div');d.id=id;d.className='hf-scrim';d.hidden=true;
+  d.innerHTML=`<div class="hf-sheet" role="dialog" aria-label="${title}"><div class="hf-head"><b>${title}</b><button type="button" class="hf-x" aria-label="閉じる">×</button></div><div class="hf-body"></div></div>`;
+  root.appendChild(d);d.querySelector('.hf-x').onclick=()=>{d.hidden=true};d.addEventListener('click',e=>{if(e.target===d)d.hidden=true});return d;
+}
+
+/* ===== 結果のページ ===== */
+const page=document.createElement('div');page.id='hf-page';page.hidden=true;
+page.innerHTML=`<div class="hf-ph"><button type="button" class="hf-back">← 問題に戻る</button><b class="hf-pt"></b></div>
+  <div class="hf-pscene"></div>
+  <div class="hf-pbody"><div class="hf-pres"></div><div class="hf-pstory"><p class="hf-psh">ここまでの流れ</p><div class="hf-pslog"></div></div></div>
+  <div class="hf-pfoot"></div>`;
+root.appendChild(page);
+page.querySelector('.hf-pres').append(res);page.querySelector('.hf-pfoot').append(next);
+/* 答えたあと、卓の画面に出す「結果を見る」 */
+const again=document.createElement('div');again.id='hf-again';again.hidden=true;
+again.innerHTML='<button type="button" class="ab hf-see">結果を見る ▶</button>';
+ctl.after(again);
+const setAgain=v=>{again.hidden=!v;root.classList.toggle('hf-answered',v)};
+const answered=()=>next.style.display!=='none'&&res.innerHTML.trim()!=='';
+let pushed=false;
+function fillScene(){
+  const chips=[...document.querySelectorAll('#pt-info .chip')].map(c=>`<span class="chip">${c.innerHTML}</span>`).join('');
+  const hand=($('pt-hand')||{}).innerHTML||'',board=($('pt-board')||{}).innerHTML||'';
+  const me=document.querySelector('#pt-me .pt-av');
+  page.querySelector('.hf-pscene').innerHTML=`<div class="hf-scards"><div><small>あなた${me?'（'+me.textContent+'）':''}</small><div class="hf-sh">${hand}</div></div><div><small>ボード</small><div class="hf-sb">${board}</div></div></div><div class="hf-schips">${chips}</div>`;
+  page.querySelector('.hf-pslog').innerHTML=slog.innerHTML;
+  const p=prog.textContent.match(/ハンド\s*(\d+)\s*\/\s*(\d+)/);
+  page.querySelector('.hf-pt').textContent=p?`ハンド ${p[1]}/${p[2]} の結果`:'結果';
+}
+function openPage(push){
+  if(!root.classList.contains('hands-mode'))return;
+  fillScene();page.querySelector('.hf-pbody').scrollTop=0;
+  root.classList.add('hf-result');page.hidden=false;setAgain(false);
+  if(push&&!pushed){history.pushState({pt:'hands',hf:1},'',location.hash||'#hands');pushed=true}
+}
+function closePage(){root.classList.remove('hf-result');page.hidden=true;setAgain(answered())}
+/* 答えが出たら結果のページへ。次のハンドになったら（結果が消えたら）卓に戻す */
+function watch(){
+  if(!root.classList.contains('hands-mode'))return;
+  if(answered()){if(page.hidden&&again.hidden)openPage(true)}
+  else{const was=!page.hidden;root.classList.remove('hf-result');page.hidden=true;setAgain(false);
+    if(pushed){pushed=false;if(was&&history.state&&history.state.hf){skipPop=true;history.back()}}}
+}
+let skipPop=false;
+new MutationObserver(watch).observe(next,{attributes:true,attributeFilter:['style']});
+new MutationObserver(watch).observe(res,{childList:true,subtree:true});
+page.querySelector('.hf-back').onclick=()=>{if(pushed&&history.state&&history.state.hf){history.back()}else closePage()};
+again.querySelector('.hf-see').onclick=()=>openPage(true);
+addEventListener('popstate',()=>{
+  if(skipPop){skipPop=false;return}
+  if(!page.hidden&&!(history.state&&history.state.hf)){pushed=false;closePage()}
+});
+
+/* ===== ここまでの流れ：全部を小窓で見る ===== */
+const ss=mk('hf-story','ここまでの流れ');
+const sb=document.createElement('button');sb.type='button';sb.className='hf-open';sb.textContent='流れを見る';
+story.querySelector('.pt-sh').appendChild(sb);
+sb.onclick=()=>{ss.querySelector('.hf-body').innerHTML=slog.innerHTML;ss.hidden=false};
+
+/* ===== 見返す：元の「見返す」の欄を小窓の中へ移す ===== */
+const hs=mk('hf-hist','見返す');
+const hc=$('pt-hc'),rev=hc&&hc.parentElement;
+if(rev){rev.querySelector('.pt-sec')&&(rev.querySelector('.pt-sec').hidden=true);hs.querySelector('.hf-body').append(rev)}
+const hb=document.createElement('button');hb.type='button';hb.className='hf-open hf-hb';hb.textContent='見返す';
+prog.parentElement.classList.add('hf-prog');prog.parentElement.appendChild(hb);
+hb.onclick=()=>{hs.hidden=false};
+addEventListener('keydown',e=>{if(e.key==='Escape'){ss.hidden=true;hs.hidden=true}});
+
+/* 金額の入力欄：上の説明（ベット額（2〜182）など）を入力欄の中の薄い字にも出す */
+const rzl=$('pt-rzl'),amt=$('pt-amt');
+if(rzl&&amt){const cp=()=>{const m=rzl.textContent.match(/（(.+)）/);amt.placeholder=m?m[1]:'金額'};cp();new MutationObserver(cp).observe(rzl,{childList:true,characterData:true,subtree:true})}
+
+/* 高さを画面に合わせる */
+function fit(){
+  const on=root.classList.contains('hands-mode');
+  if(!on){root.style.height='';ss.hidden=true;hs.hidden=true;root.classList.remove('hf-result');page.hidden=true;setAgain(false);return}
+  root.style.height=window.innerHeight+'px';
+  if(answered()&&page.hidden)setAgain(true);
+}
+addEventListener('resize',fit);
+window.PokerTrainer=Object.assign(window.PokerTrainer||{},{handsFit:fit});
+})();
+</script>
+<script>
 /* ===== 練習モードのメニューと画面の切り替え =====
    メニュー → 1つの画面だけを表示。「← メニュー」かスマホの戻るでメニューへ */
 (function(){
@@ -1534,17 +1799,25 @@ function info(){
 function show(m){
   if(!SCREENS[m])m='menu';cur=m;
   const menuOn=m==='menu';
-  root.classList.toggle('m-menu',menuOn);root.classList.toggle('pf-mode',!menuOn&&m!=='hands');
+  root.classList.toggle('m-menu',menuOn);root.classList.toggle('pf-mode',!menuOn&&m!=='hands');root.classList.toggle('hands-mode',m==='hands');if(window.PokerTrainer&&PokerTrainer.handsFit)PokerTrainer.handsFit();
   menu.hidden=!menuOn;sub.hidden=menuOn;title.hidden=!menuOn;
   for(const k in SCREENS){const id=SCREENS[k].el;if(id)document.getElementById(id).hidden=k!==m}
   if(!menuOn)document.getElementById('pt-subname').textContent=SCREENS[m].name;
   else info();
   if(m==='hands'&&PokerTrainer.replay)PokerTrainer.replay();
+  menuFit();
   window.scrollTo(0,0);
 }
+/* メニューも画面の高さぴったりにする（カードが残りの高さを分け合う。背が低いと説明文を縮める・隠す） */
+function menuFit(){
+  if(cur!=='menu'){if(!root.classList.contains('hands-mode'))root.style.height='';return}
+  root.style.height=window.innerHeight+'px';
+  root.classList.toggle('mn-short',window.innerHeight<620);root.classList.toggle('mn-tiny',window.innerHeight<540);
+}
+addEventListener('resize',menuFit);
 function go(m){
   if(m===cur)return;
-  if(m==='menu'){if(history.state&&history.state.pt)history.back();else{history.replaceState(null,'',location.pathname);show('menu')}return}
+  if(m==='menu'){if(history.state&&history.state.hf){history.go(-2);return}/* 実践問題の結果ページからは2つ戻る */if(history.state&&history.state.pt)history.back();else{history.replaceState(null,'',location.pathname);show('menu')}return}
   if(cur==='menu')history.pushState({pt:m},'','#'+m);else history.replaceState({pt:m},'','#'+m);
   show(m);
 }
