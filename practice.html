@@ -194,12 +194,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div id="poker-trainer">
   <div class="pt-top"><div class="pt-logo" role="img" aria-label="Hold'em"></div><a class="pt-back" href="index.html">← テーブルに戻る</a></div>
   <h1 class="pt-title">練習モード<small>練習と、実戦で使う道具</small></h1>
-  <div id="pt-menu" hidden><p class="mn-h">練習する</p><button type="button" class="mn-big red" data-go="hands"><span class="mn-ic">♠</span><span class="mn-tx"><b>実践問題</b><span>6人卓の流れを見て、自分ならどうするか答える</span><em id="pt-mi-hands"></em></span><span class="mn-go">›</span></button><button type="button" class="mn-big" data-go="pf"><span class="mn-ic r">♥</span><span class="mn-tx"><b>表ドリル</b><span>ヨコサワ式のランクと参加基準をクイズで覚える</span><em id="pt-mi-pf"></em></span><span class="mn-go">›</span></button><p class="mn-h">実戦で使う道具</p><div class="mn-tools"><button type="button" class="mn-tool" data-go="look"><span class="mn-ic b">♦</span><b>表で調べる</b><span>ヨコサワ式で<br>どうするか</span></button><button type="button" class="mn-tool" data-go="calc"><span class="mn-ic g">♣</span><b>計算</b><span>必要勝率と<br>ブラフの頻度</span></button><button type="button" class="mn-tool" data-go="bv"><span class="mn-ic r">★</span><b>ボード判定</b><span>バリューか<br>ブラフか</span></button></div></div>
+  <div id="pt-menu" hidden><p class="mn-h">練習する</p><button type="button" class="mn-big red" data-go="hands"><span class="mn-ic">♠</span><span class="mn-tx"><b>実践問題</b><span>6人卓の流れを見て、自分ならどうするか答える</span><em id="pt-mi-hands"></em></span><span class="mn-go">›</span></button><button type="button" class="mn-big" data-go="pf"><span class="mn-ic r">♥</span><span class="mn-tx"><b>表ドリル</b><span>ヨコサワ式のランクと参加基準をクイズで覚える</span><em id="pt-mi-pf"></em></span><span class="mn-go">›</span></button><p class="mn-h">実戦で使う道具</p><button type="button" class="mn-big" data-go="rs"><span class="mn-ic g">▦</span><span class="mn-tx"><b>レンジ分析</b><span>相手のレンジがボードでどれだけ強いか、ブラフ候補はどれか</span></span><span class="mn-go">›</span></button></div>
   <div id="pt-sub" class="pt-sub" hidden><button type="button" id="pt-home">← メニュー</button><b id="pt-subname"></b></div>
   <div id="pf-drill" hidden></div>
-  <div id="pf-look" hidden></div>
-  <div id="pf-calc" hidden></div>
-  <div id="pf-bv" hidden></div>
+  <div id="pf-rs" hidden></div>
   <div style="display:flex;justify-content:space-between;margin-bottom:10px">
     <span id="pt-prog" style="font-size:13px;color:var(--text-secondary)"></span>
     <span id="pt-tot" style="font-size:13px;color:var(--text-secondary)"></span>
@@ -672,7 +670,6 @@ function playStory(s,instant){
     const a=ev[k+1].a;k++;play.t=setTimeout(tick,a==="f"?330:a==="deal"?850:680)};
   tick();
 }
-$("res").addEventListener("click",e=>{if(e.target.closest(".pt-bvgo")&&cur&&window.PokerTrainer.openBoardJudge)window.PokerTrainer.openBoardJudge(cur.h,cur.b)});
 window.PokerTrainer=Object.assign(window.PokerTrainer||{},{replay:()=>{if(cur&&mode==="play"&&!done)playStory(cur)}});
 $("skip").onclick=()=>{if(!cur||mode!=="play")return;playStory(cur,play.on)};
 $("tbl").onclick=()=>{if(cur&&mode==="play"&&play.on)playStory(cur,true)};
@@ -712,7 +709,7 @@ function show(){
 function finish(label,v,btn){
   done=true;const s=cur;tot+=v;
   BTN.forEach(x=>$(x).disabled=true);$(btn).style.border="2px solid var(--border-accent)";
-  $("res").innerHTML=`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:13px;color:var(--text-secondary)">${label}</span><span style="font-size:24px;font-weight:500;color:${col(v)}">${v}点</span></div><p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px">ベスト：${s.best}</p><p style="font-size:14px;line-height:1.7">${s.e}</p>${s.b.length>=3?'<button type="button" class="pt-bvgo">このボードで「バリューかブラフか」を見る</button>':''}`;
+  $("res").innerHTML=`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:13px;color:var(--text-secondary)">${label}</span><span style="font-size:24px;font-weight:500;color:${col(v)}">${v}点</span></div><p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px">ベスト：${s.best}</p><p style="font-size:14px;line-height:1.7">${s.e}</p>`;
   hist.unshift({id:s.id,label,v,at:Date.now()});save();renderHist();
   $("tot").textContent=`合計 ${tot}点`;
   $("next").textContent=i<Q.length-1?"次のハンドへ":"結果を見る";$("next").style.display="block";
@@ -833,29 +830,6 @@ renderHist();start();
 #poker-trainer .pf-src{margin-top:8px!important;font-size:10.5px;color:var(--text-muted);line-height:1.6}
 #poker-trainer #pf-next{background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);color:#fff}
 
-/* ===== 表で調べる ===== */
-#poker-trainer.pf-mode>#pf-look:not([hidden]){display:block!important}
-#pf-look[hidden]{display:none!important}
-#pf-look .lk-t{margin:12px 0 6px!important;font-size:13px;font-weight:900;color:#fff}
-#pf-look .lk-g{display:grid;gap:6px}
-#pf-look .lk-g.c1{grid-template-columns:1fr}
-#pf-look .lk-g.c2{grid-template-columns:1fr 1fr}
-#pf-look .lk-g.c6{grid-template-columns:repeat(3,1fr)}
-#pf-look .lk-g.c7{grid-template-columns:repeat(7,1fr)}
-#poker-trainer #pf-look .lk-b{min-height:40px;padding:0 4px;font-size:13px;border-radius:10px;box-shadow:0 3px 0 #000}
-#poker-trainer #pf-look .lk-g.c7 .lk-b{font-family:'Alfa Slab One',sans-serif;font-weight:400;font-size:16px}
-#poker-trainer #pf-look .lk-b.on{background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);border-color:#fff}
-#pf-look .lk-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
-#poker-trainer #pf-look .lk-clr{min-height:30px;padding:0 12px;font-size:12px;border-radius:999px;box-shadow:0 3px 0 #000;background:#111;border-color:#fff}
-#pf-look .lk-need{margin:16px 0 0!important;padding:14px;border-radius:14px;background:var(--surface-1);border:1.5px dashed rgba(255,255,255,.4);color:var(--text-secondary);font-size:14px;text-align:center}
-#pf-look .lk-ans{margin:16px 0 12px;padding:14px;border-radius:16px;background:var(--surface-1);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 5px 0 #000}
-#pf-look .lk-ans small{display:block;color:var(--text-secondary);font-size:12px}
-#pf-look .lk-ans b{display:block;margin:2px 0 6px;font-size:28px;font-weight:900;line-height:1.25;text-shadow:0 2px 0 #000}
-#pf-look .lk-ans.raise b{color:#ff5a5f}
-#pf-look .lk-ans.call b{color:#5cf09a}
-#pf-look .lk-ans.fold b{color:#c9c9d1}
-#pf-look .lk-ans p{font-size:14px;line-height:1.65}
-#pf-look .lk-note{margin-top:6px!important;color:#ffc84a;font-size:12px!important}
 
 /* ===== ヨコサワ式 ===== */
 #pf-drill .yk-tabs{display:flex;gap:6px;margin:0 0 8px;align-items:center}
@@ -880,9 +854,6 @@ renderHist();start();
 #poker-trainer .yk-more{margin-top:16px;padding:10px 12px;border-radius:14px;background:var(--surface-1);border:1.5px solid rgba(255,255,255,.35)}
 #poker-trainer .yk-more summary{cursor:pointer;font-size:13px;font-weight:900}
 #poker-trainer .yk-more[open] summary{margin-bottom:10px}
-#pf-look .yk-rk1{display:flex;align-items:center;gap:8px;margin:0 0 6px!important}
-#pf-look .yk-rk1 span{padding:2px 8px;border-radius:6px;font-weight:900;border:1px solid #000}
-#pf-look .lk-g.c9{grid-template-columns:repeat(3,1fr)}
 #poker-trainer .yk-lg{width:100%;margin-top:10px;border-collapse:collapse;font-size:11.5px;line-height:1.4}
 #poker-trainer .yk-lg th{padding:4px 3px;text-align:left;font-size:10.5px;font-weight:900;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,.25)}
 #poker-trainer .yk-lg td{padding:4px 3px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:middle;font-weight:700}
@@ -904,99 +875,88 @@ renderHist();start();
 #poker-trainer #pf-drill{padding-bottom:84px}
 #poker-trainer #pf-drill #pf-next{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
   width:min(520px,calc(100% - 32px))!important;min-height:58px;margin:0!important;font-size:18px;border-radius:999px;box-shadow:0 0 0 2px #000,0 6px 0 #000,0 10px 24px rgba(0,0,0,.6)}
-/* ===== 計算（必要勝率・ブラフ） ===== */
-#poker-trainer.pf-mode>#pf-calc:not([hidden]){display:block!important}
-#pf-calc[hidden]{display:none!important}
-#pf-calc .cc-card{margin:0 0 16px;padding:14px;border-radius:18px;background:var(--surface-1);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 5px 0 #000}
-#pf-calc h2{margin:0;font-size:18px;font-weight:900;text-shadow:0 2px 0 #000}
-#pf-calc .cc-lead{margin:2px 0 10px!important;font-size:12px;color:var(--text-secondary)}
-#pf-calc .cc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#pf-calc label{display:flex;flex-direction:column;font-size:13px;font-weight:900;color:#fff}
-#pf-calc label small{min-height:2.6em;margin:1px 0 4px;font-size:10.5px;font-weight:700;color:var(--text-muted);line-height:1.3}
-#pf-calc .cc-one{margin-top:10px}
-#pf-calc .cc-one small{min-height:0}
-#poker-trainer #pf-calc input{height:46px;width:100%;font-size:20px}
-#poker-trainer #pf-calc select{height:46px;width:100%;border-radius:var(--radius);border:2.5px solid #111;background:#fff;color:#111;font:inherit;font-size:13px;font-weight:800;padding:0 8px}
-#pf-calc .cc-res,#pf-calc .cc-eq{margin-top:12px}
-#pf-calc .cc-big{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-#pf-calc .cc-big small{font-size:13px;color:var(--text-secondary);font-weight:900}
-#pf-calc .cc-big b{font-family:'Alfa Slab One',sans-serif;font-weight:400;font-size:40px;line-height:1.1;color:#5cf09a;text-shadow:0 3px 0 #000}
-#pf-calc .cc-big.red b{color:#ff5a5f}
-#pf-calc .cc-big.sm b{font-size:30px;color:#ffc84a}
-#pf-calc .cc-bar{height:10px;margin:4px 0 10px;border-radius:999px;background:#111;border:1.5px solid rgba(255,255,255,.5);overflow:hidden}
-#pf-calc .cc-bar i{display:block;height:100%;background:#5cf09a}
-#pf-calc .cc-bar.r i{background:#ff5a5f}
-#pf-calc .cc-bar.g i{background:#ffc84a}
-#pf-calc .cc-list{margin:0;padding:0 0 0 1.1em;font-size:13px;line-height:1.7;color:var(--text-secondary)}
-#pf-calc .cc-list b{color:#fff}
-#pf-calc .cc-need{padding:12px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.35);color:var(--text-secondary);font-size:13px;text-align:center}
-#pf-calc .cc-more{margin-top:12px;padding:10px 0 0;border-top:1px solid var(--border)}
-#pf-calc .cc-more summary{font-size:14px;font-weight:900;color:#ffc84a;margin-bottom:8px}
-#pf-calc .cc-more summary::before{content:'＋ '}
-#pf-calc .cc-more[open] summary::before{content:'－ '}
-#pf-calc .cc-tip{font-size:12px;color:var(--text-muted)}
-#pf-calc .cc-v{margin-top:8px!important;padding:10px 12px;border-radius:12px;font-size:15px;font-weight:900;border:2px solid #fff;box-shadow:0 0 0 2px #000}
-#pf-calc .cc-v small{display:block;font-size:12px;font-weight:700;opacity:.85}
-#pf-calc .cc-v.ok{background:#0f6b3a}
-#pf-calc .cc-v.ng{background:#6b1014}
-#pf-calc .cc-pre{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--text-secondary)}
-#pf-calc .cc-pre span{width:100%}
-#poker-trainer #pf-calc .cc-pre button{min-height:32px;padding:0 10px;font-size:12px;border-radius:999px;box-shadow:0 3px 0 #000}
-#pf-calc .cc-t{width:100%;margin-top:10px;border-collapse:collapse;font-size:13px}
-#pf-calc .cc-t th{text-align:left;font-size:11px;color:var(--text-muted);padding:4px 6px;border-bottom:1px solid var(--border)}
-#pf-calc .cc-t td{padding:6px;border-bottom:1px solid var(--border)}
-#pf-calc .cc-t td:last-child{font-family:'Alfa Slab One',sans-serif;font-weight:400;color:#ff8a8e}
-#pf-calc .cc-t tr.on td{background:rgba(224,38,45,.25);color:#fff}
-#pf-calc .cc-note{font-size:11px;color:var(--text-muted);line-height:1.6}
-/* ブラフの頻度 */
-#pf-calc .cc-freq{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
-#pf-calc .cc-ft{margin:0 0 4px!important;font-size:14px;font-weight:900;color:#ffc84a}
-#pf-calc .cc-t th,#pf-calc .cc-t td{padding:5px 4px}
-#pf-calc .cc-t td:last-child{font-family:inherit;color:#fff;white-space:nowrap}
-#pf-calc .cc-t td:nth-child(3){font-family:'Alfa Slab One',sans-serif;font-weight:400;color:#ff8a8e}
-#pf-calc .cc-t td.y{font-family:'Alfa Slab One',sans-serif;font-weight:400;color:#ffc84a}
-/* ===== ボード判定 ===== */
-#poker-trainer.pf-mode>#pf-bv:not([hidden]){display:block!important}
-#pf-bv[hidden]{display:none!important}
-#pf-bv .bv-lead{margin:0 0 10px!important;font-size:12px;line-height:1.6;color:var(--text-secondary)}
-#pf-bv .bv-slots{display:flex;gap:12px;padding:12px 10px;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#2fa874 0%,#1e8257 45%,#135c3c 85%);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 5px 0 #000}
-#pf-bv .bv-grp small{display:block;margin:0 0 4px;font-size:11px;font-weight:900;color:rgba(255,255,255,.8)}
-#pf-bv .bv-grp>div{display:flex;gap:4px}
-#pf-bv .bv-grp:first-child{padding-right:10px;border-right:1.5px dashed rgba(255,255,255,.4)}
-#poker-trainer #pf-bv .bv-s{width:40px;height:56px;padding:0;border-radius:8px;background:rgba(0,0,0,.25);border:2px dashed rgba(255,255,255,.45);box-shadow:none;display:grid;place-items:center}
-#poker-trainer #pf-bv .bv-s .cd{margin:0;width:38px;height:54px;font-size:18px}
-#poker-trainer #pf-bv .bv-s .cd>span{font-size:15px}
-#poker-trainer #pf-bv .bv-s i{font-style:normal;font-size:13px;color:rgba(255,255,255,.5)}
-#poker-trainer #pf-bv .bv-s:not(.em){border:0;background:none}
-#poker-trainer #pf-bv .bv-s.on{outline:3px solid #ffd84a;outline-offset:1px;box-shadow:0 0 12px #ffd84a}
-#pf-bv .bv-bar{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-size:13px;font-weight:900;color:#ffd84a}
-#poker-trainer #pf-bv #bv-clr{min-height:30px;padding:0 12px;font-size:12px;border-radius:999px;box-shadow:0 3px 0 #000;background:#111;border-color:#fff}
-#pf-bv .bv-pick{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
-#poker-trainer #pf-bv .bv-c{height:40px;padding:0;border-radius:6px;border:1.5px solid #111;box-shadow:0 2px 0 #000;background:linear-gradient(165deg,#fff,#eeece4);color:#111;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Alfa Slab One',sans-serif;font-weight:400;font-size:12px;line-height:1;letter-spacing:-.05em}
-#poker-trainer #pf-bv .bv-c span{font-family:'Segoe UI Symbol','Apple Symbols',Arial,sans-serif;font-size:11px}
-#poker-trainer #pf-bv .bv-c.sh{color:#d71920}
-#poker-trainer #pf-bv .bv-c.sd{color:#1565d8}
-#poker-trainer #pf-bv .bv-c.sc{color:#0f8a3f}
-#poker-trainer #pf-bv .bv-c:disabled{opacity:.15}
-#pf-bv .bv-need{margin:14px 0 0!important;padding:14px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.4);background:var(--surface-1);color:var(--text-secondary);font-size:14px;text-align:center}
-#pf-bv .bv-ans{margin:14px 0 8px;padding:14px;border-radius:18px;background:var(--surface-1);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 5px 0 #000}
-#pf-bv .bv-ans small{display:block;font-size:12px;color:var(--text-secondary)}
-#pf-bv .bv-ans>b{display:block;margin:2px 0 8px;font-size:26px;font-weight:900;line-height:1.25;text-shadow:0 2px 0 #000}
-#pf-bv .bv-ans.value>b{color:#5cf09a}
-#pf-bv .bv-ans.bluff>b{color:#ff5a5f}
-#pf-bv .bv-ans.check>b{color:#ffc84a}
-#pf-bv .bv-ans.fold>b{color:#c9c9d1}
-#pf-bv .bv-ans ul{margin:0 0 8px;padding:0 0 0 1.1em;font-size:13px;line-height:1.7;color:var(--text-secondary)}
-#pf-bv .bv-ans ul b{color:#fff}
-#pf-bv .bv-ans p{margin:6px 0 0!important;font-size:14px;line-height:1.65}
-#pf-bv .bv-note{font-size:11px;line-height:1.6;color:var(--text-muted)}
-@media (max-width:380px){#poker-trainer #pf-bv .bv-s{width:34px;height:48px}#poker-trainer #pf-bv .bv-s .cd{width:33px;height:46px;font-size:15px}#pf-bv .bv-slots{gap:8px;padding:10px 8px}}
-/* 実践問題の答えのあとに出すボタン */
-#poker-trainer .pt-bvgo{width:100%;min-height:42px;margin-top:10px;font-size:13px;background:#111;border-color:#fff}
+/* ===== レンジ分析（1画面に収める形。高さは rs-ui.js の fit() が画面に合わせる。配置は 2026-12-06 にユーザーの見本どおり、見た目はアプリに合わせた） ===== */
+#poker-trainer.pf-mode>#pf-rs:not([hidden]){display:block!important}
+#pf-rs[hidden]{display:none!important}
+#pf-rs{position:relative}
+#pf-rs .rs-wrap{height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+/* 見出しの行 */
+#pf-rs .rs-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:4px;border-bottom:1.5px solid rgba(255,255,255,.18);font-size:13px;font-weight:900;color:#fff}
+#poker-trainer #pf-rs .rs-help{min-height:28px;padding:0 12px;font-size:12px;border-radius:999px;background:#111;border-color:#fff;box-shadow:0 2px 0 #000}
+#pf-rs .rs-all{font-size:12px;color:var(--text-secondary);font-weight:800}
+#pf-rs .rs-all b{font-family:'Alfa Slab One',sans-serif;font-weight:400;font-size:17px;color:#fff;margin:0 3px}
+/* 卓：上と下に席、真ん中に楕円のフェルト */
+#pf-rs .rs-table{flex:none;display:flex;flex-direction:column;gap:6px}
+#pf-rs .rs-seats{display:flex;justify-content:space-between;padding:0 6%}
+#poker-trainer #pf-rs .rs-seat{min-width:62px;min-height:30px;padding:0 10px;font-family:'Alfa Slab One',sans-serif;font-weight:400;font-size:13px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#5a5a62,#2a2a30 70%);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 3px 0 #000}
+#poker-trainer #pf-rs .rs-seat.on{background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);box-shadow:0 0 0 2px #000,0 3px 0 #000,0 0 14px rgba(255,84,90,.7)}
+#pf-rs .rs-felt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 22px 12px;border-radius:46%/50%;background:radial-gradient(ellipse at 50% 40%,#2fa874 0%,#1e8257 45%,#135c3c 85%);border:3px solid #fff;box-shadow:0 0 0 3px #000,0 5px 0 #000,inset 0 0 0 6px rgba(0,0,0,.18)}
+#poker-trainer #pf-rs .rs-bsel{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 12px;border-radius:999px;background:#111;border:1.5px solid #fff;box-shadow:0 2px 0 #000;font-size:13px}
+#pf-rs .rs-bsel b{font-weight:900}
+#pf-rs .rs-bsel span{padding-left:8px;border-left:1.5px solid rgba(255,255,255,.4);font-size:11px;color:#ddd}
+#pf-rs .rs-board{display:flex;justify-content:center;gap:5px}
+#poker-trainer #pf-rs .rs-board .cd{margin:0;width:40px;height:56px;font-size:17px;border-radius:7px}
+#poker-trainer #pf-rs .rs-board .cd>span{font-size:15px}
+#poker-trainer #pf-rs .rs-board .cd.rs-new{outline:3px solid #ffd23f;outline-offset:1px}
+#poker-trainer #pf-rs .rs-board .cd.rs-ph{background:rgba(0,0,0,.22);border:1.5px dashed rgba(255,255,255,.45);box-shadow:none}
+#pf-rs .rs-st{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(0,0,0,.35)}
+#poker-trainer #pf-rs .rs-st button{min-height:26px;padding:0 12px;font-size:12px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:rgba(255,255,255,.8)}
+#poker-trainer #pf-rs .rs-st button.on{background:#fff;color:#111}
+/* 大きな数字 */
+#pf-rs .rs-big{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#poker-trainer #pf-rs .rs-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:0;padding:8px 14px 10px;border-radius:16px;background:var(--surface-1);border:2px solid #fff;box-shadow:0 0 0 2px #000,0 4px 0 #000;text-align:left}
+#pf-rs .rs-kpi span{font-size:13px;font-weight:900;color:#fff}
+#pf-rs .rs-kpi b{font-family:'Alfa Slab One',sans-serif;font-weight:400;font-size:40px;line-height:1.05}
+#pf-rs .rs-kpi b small{font-size:20px;margin-left:2px}
+#pf-rs .rs-kpi.s b{color:#5cf09a}
+#pf-rs .rs-kpi.b b{color:#ff5a5f}
+/* 割合の帯と凡例（凡例を押すとその手の一覧） */
+#pf-rs .rs-bar{flex:none;display:flex;height:14px;border-radius:7px;overflow:hidden;border:1.5px solid #000;background:#111}
+#pf-rs .rs-bar i{display:block;height:100%}
+#pf-rs .rs-leg{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#poker-trainer #pf-rs .rs-leg button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 4px;font-size:11.5px;border-radius:9px;background:#17171c;border-color:rgba(255,255,255,.35);box-shadow:0 2px 0 #000;white-space:nowrap}
+#pf-rs .rs-leg b{font-family:'Alfa Slab One',sans-serif;font-weight:400}
+#pf-rs .rs-leg i{width:10px;height:10px;border-radius:3px;border:1px solid #000;flex:none}
+#pf-rs i.s{background:#1fbf68}#pf-rs i.m{background:#3b82f6}#pf-rs i.d{background:#f2c230}#pf-rs i.w{background:#6a6a72}
+/* 下から出る小窓 */
+#pf-rs .rs-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#pf-rs .rs-sheet{width:min(560px,100%);max-height:78vh;display:flex;flex-direction:column;background:#16161b;border:2px solid #fff;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 0 0 2px #000}
+#pf-rs .rs-sh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;font-size:15px;font-weight:900;color:#fff;border-bottom:1.5px solid rgba(255,255,255,.15)}
+#poker-trainer #pf-rs .rs-x{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#111;border:2px solid #fff;font-size:16px}
+#pf-rs .rs-sb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+#poker-trainer #pf-rs .rs-bopt{flex:none;display:flex;align-items:center;gap:10px;min-height:0;padding:8px 10px;border-radius:12px;background:#17171c;border:1.5px solid rgba(255,255,255,.2);box-shadow:none;text-align:left}
+#poker-trainer #pf-rs .rs-bopt.on{border:2px solid #ff5a5f;background:rgba(224,38,45,.12)}
+#pf-rs .rs-bc{flex:none;display:flex;gap:3px}
+#poker-trainer #pf-rs .rs-bc .cd{margin:0;width:28px;height:40px;font-size:13px;border-radius:5px}
+#poker-trainer #pf-rs .rs-bc .cd>span{font-size:11px}
+#pf-rs .rs-bt{min-width:0;display:flex;flex-direction:column;gap:2px}
+#pf-rs .rs-bt b{font-size:14px;font-weight:900;color:#fff}
+#pf-rs .rs-bt small{font-size:11px;line-height:1.45;color:var(--text-secondary);font-weight:500}
+/* 手のグループの行 */
+#pf-rs .rs-rw{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.16);border-left-width:5px;background:#1d1d23}
+#pf-rs .rs-rw.s{border-left-color:#1fbf68}#pf-rs .rs-rw.m{border-left-color:#3b82f6}#pf-rs .rs-rw.d{border-left-color:#f2c230}#pf-rs .rs-rw.w{border-left-color:#6a6a72}
+#pf-rs .rs-rw.b{border:1.5px dashed #ff5a5f;background:rgba(224,38,45,.08)}
+#pf-rs .rs-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#pf-rs .rs-nm b{font-size:13px;font-weight:900;color:#fff}
+#pf-rs .rs-nm small{font-size:11px;color:var(--text-secondary);line-height:1.4;overflow-wrap:anywhere}
+#pf-rs .rs-ct{font-size:11.5px;color:var(--text-secondary);text-align:right;white-space:nowrap}
+#pf-rs .rs-pl{flex:none;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;border:1.5px solid #000;white-space:nowrap}
+#pf-rs .rs-rw.s .rs-pl{background:#1fbf68;color:#06210f}
+#pf-rs .rs-rw.m .rs-pl{background:#3b82f6;color:#fff}
+#pf-rs .rs-rw.d .rs-pl{background:#f2c230;color:#2a2000}
+#pf-rs .rs-rw.w .rs-pl{background:#55555c;color:#fff}
+#pf-rs .rs-rw.b .rs-pl{background:#e0262d;color:#fff}
+#pf-rs .rs-note{margin:2px 2px 4px!important;font-size:12.5px;line-height:1.65;color:var(--text-secondary)}
+#pf-rs .rs-note b{color:#fff}
+@media (max-height:700px){#poker-trainer #pf-rs .rs-board .cd{width:36px;height:50px;font-size:15px}#pf-rs .rs-kpi b{font-size:34px}#pf-rs .rs-felt{gap:6px;padding:9px 10px 8px}}
+/* ランダム */
+#pf-rs .rs-brow{display:flex;align-items:center;gap:6px}
+#poker-trainer #pf-rs .rs-again{min-height:30px;padding:0 10px;font-size:12px;border-radius:999px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);border:1.5px solid #fff;box-shadow:0 2px 0 #000;white-space:nowrap}
+#pf-rs .rs-dice{flex:none;width:58px;text-align:center;font-size:28px;line-height:1}
+#poker-trainer #pf-rs .rs-bopt.rnd{border-style:dashed}
 /* ===== 練習モードのメニュー ===== */
 #poker-trainer.m-menu>:not(.pt-top):not(.pt-title):not(#pt-menu){display:none!important}
-#poker-trainer.pf-mode>:not(.pt-top):not(.pt-sub):not(#pf-drill):not(#pf-look):not(#pf-calc):not(#pf-bv){display:none!important}
+#poker-trainer.pf-mode>:not(.pt-top):not(.pt-sub):not(#pf-drill):not(#pf-rs){display:none!important}
 #poker-trainer [hidden]{display:none!important}
 #pt-menu{padding-bottom:8px}
 #pt-menu .mn-h{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:13px;font-weight:900;color:var(--text-secondary);letter-spacing:.08em}
@@ -1016,121 +976,13 @@ renderHist();start();
 #pt-menu .mn-tx em{font-style:normal;margin-top:3px;font-size:11px;font-weight:900;color:#ffd84a}
 #poker-trainer #pt-menu .mn-big.red .mn-tx em{color:#fff;opacity:.9}
 #pt-menu .mn-go{flex:none;font-size:20px;color:rgba(255,255,255,.7)}
-#pt-menu .mn-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#poker-trainer #pt-menu .mn-tool{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:128px;padding:14px 6px 12px;border:2.5px solid #fff;border-radius:18px;
   background:linear-gradient(180deg,#2c2c32,#141418);box-shadow:0 0 0 2px #000,0 5px 0 #000}
-#poker-trainer #pt-menu .mn-tool .mn-ic{width:44px;height:44px;font-size:23px}
-#pt-menu .mn-tool b{font-size:14px;font-weight:900;color:#fff}
-#pt-menu .mn-tool span{font-size:10.5px;font-weight:700;color:var(--text-secondary);line-height:1.35;text-align:center}
 #pt-menu .mn-foot{margin:14px 0 0!important;font-size:11px;color:var(--text-muted);line-height:1.6}
 /* 画面の見出し：← メニュー と画面名 */
 #poker-trainer .pt-sub{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
 #poker-trainer #pt-home{flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;background:#111;border-color:#fff;box-shadow:0 0 0 2px #000,0 3px 0 #000}
 #poker-trainer .pt-sub b{font-size:20px;font-weight:900;text-shadow:0 2px 0 #000}
 </style>
-<script>
-/* ===== 計算：コールの必要勝率と、ブラフの必要フォールド率 ===== */
-(function(){
-"use strict";
-const box=document.getElementById('pf-calc');if(!box)return;
-const KEY='pokerTrainer.calc.v1';
-let V={cp:100,cb:50,cm:0,outs:'',st:'1',bp:100,bo:0,bs:66};
-try{Object.assign(V,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}};
-const num=x=>{const n=+x;return isFinite(n)&&n>=0?n:0};
-const pct=x=>(Math.round(x*1000)/10)+'%';
-const r1=x=>Math.round(x*10)/10;
-
-box.innerHTML=`
-<section class="cc-card">
-  <h2>コールの必要勝率</h2>
-  <p class="cc-lead">相手のベットにコールして得になるには、何%勝てればいいか</p>
-  <div class="cc-row">
-    <label>ポット<small>このストリートが始まった時</small><input id="cc-cp" type="number" inputmode="decimal" min="0"></label>
-    <label>相手の賭け額<small>ベット・レイズの合計</small><input id="cc-cb" type="number" inputmode="decimal" min="0"></label>
-  </div>
-  <label class="cc-one">あなたがこのストリートで出している額<small>自分がベットしてレイズされた時だけ。普段は 0</small><input id="cc-cm" type="number" inputmode="decimal" min="0"></label>
-  <div id="cc-res" class="cc-res"></div>
-  <details class="cc-more"><summary>アウツから自分の勝率を出して比べる</summary>
-    <div class="cc-row">
-      <label>アウツ<small>当たれば勝てるカードの枚数</small><input id="cc-outs" type="number" inputmode="numeric" min="0" max="30" placeholder="例：9"></label>
-      <label>今のストリート<small>あと何枚見られるか</small><select id="cc-st"><option value="1">フロップ（次の1枚）</option><option value="2">フロップ（オールイン・2枚）</option><option value="t">ターン（リバーの1枚）</option></select></label>
-    </div>
-    <div id="cc-eq" class="cc-eq"></div>
-  </details>
-</section>
-
-<section class="cc-card">
-  <h2>ブラフの必要フォールド率</h2>
-  <p class="cc-lead">ブラフで得になるには、相手が何%降りればいいか</p>
-  <div class="cc-row">
-    <label>ポット<small>このストリートが始まった時</small><input id="cc-bp" type="number" inputmode="decimal" min="0"></label>
-    <label>相手の賭け額<small>相手がベットしていなければ 0</small><input id="cc-bo" type="number" inputmode="decimal" min="0"></label>
-  </div>
-  <label class="cc-one"><span id="cc-bsl">あなたのベット額</span><small id="cc-bss"></small><input id="cc-bs" type="number" inputmode="decimal" min="0"></label>
-  <div id="cc-pre" class="cc-pre"></div>
-  <div id="cc-bres" class="cc-res"></div>
-  <div id="cc-tbl"></div>
-</section>
-<p class="cc-note">チップが残っている時の「今回の1回」だけを見た計算です。あとから増える・減る分（インプライドオッズなど）は入っていません。</p>`;
-
-const $=id=>document.getElementById('cc-'+id);
-const IDS=['cp','cb','cm','outs','st','bp','bo','bs'];
-IDS.forEach(k=>{$(k).value=V[k];$(k).addEventListener('input',()=>{V[k]=$(k).value;save();draw()})});
-$('pre').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;
-  const p=num(V.bp),o=num(V.bo),f=+b.dataset.f;
-  V.bs=o>0?Math.round(o+(p+o*2)*f):Math.round(p*f);$('bs').value=V.bs;save();draw()});
-
-function bar(x,cls){return`<div class="cc-bar ${cls||''}"><i style="width:${Math.min(100,x*100)}%"></i></div>`}
-function draw(){
-  /* --- コール --- */
-  const P=num(V.cp),B=num(V.cb),M=num(V.cm),C=Math.max(0,B-M),T=P+B+M;
-  let need=null;
-  if(C<=0)$('res').innerHTML='<p class="cc-need">相手の賭け額を入れてください（自分が出した額より大きく）</p>';
-  else{need=C/(T+C);const mdf=(P+M)/(P+M+(B-M));
-    $('res').innerHTML=`<div class="cc-big"><small>必要勝率</small><b>${pct(need)}</b></div>${bar(need)}
-      <ul class="cc-list"><li>払う額 <b>${r1(C)}</b> で、真ん中の <b>${r1(T)}</b> を取りにいく（合計 ${r1(T+C)}）</li>
-      <li>ポットオッズ <b>${r1(T/C)} : 1</b>（${r1(T/C)}回に1回より多く勝てばOK）</li>
-      <li>相手のブラフを止めるには、だいたい <b>${pct(mdf)}</b> 以上の手で降りずに続ける（MDF）</li></ul>`}
-  /* --- アウツ --- */
-  const o=Math.floor(num(V.outs));
-  if(String(V.outs)===''){$('eq').innerHTML='<p class="cc-need">アウツを入れると、勝率とくらべます</p>'}
-  else if(o>20){$('eq').innerHTML='<p class="cc-need">アウツは20枚くらいまでで入れてください</p>'}
-  else{const eq=V.st==='2'?1-((47-o)/47)*((46-o)/46):V.st==='t'?o/46:o/47;
-    const rule=V.st==='2'?o*4:o*2;
-    let v='';if(need!=null){const ok=eq>=need;v=`<p class="cc-v ${ok?'ok':'ng'}">${ok?'コールで得（勝率が必要勝率より上）':'コールは損（勝率が足りない）'}<small>勝率 ${pct(eq)} ／ 必要 ${pct(need)}</small></p>`}
-    $('eq').innerHTML=`<div class="cc-big sm"><small>あなたの勝率（当たれば必ず勝つとして）</small><b>${pct(eq)}</b></div>${bar(eq,'g')}
-      <p class="cc-tip">早見：アウツ × ${V.st==='2'?4:2} ≒ ${rule}%</p>${v}`}
-  /* --- ブラフ --- */
-  const bp=num(V.bp),bo=num(V.bo),bs=num(V.bs),raise=bo>0;
-  $('bsl').textContent=raise?'あなたのレイズ額（レイズ後の合計）':'あなたのベット額';
-  $('bss').textContent=raise?'相手の賭け額より大きく':'';
-  const sizes=[[1/3,'1/3'],[1/2,'1/2'],[2/3,'2/3'],[3/4,'3/4'],[1,'ポット'],[1.5,'1.5倍'],[2,'2倍']];
-  $('pre').innerHTML=(raise?'<span>ポットの何倍レイズ：</span>':'<span>ポットの：</span>')+sizes.map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
-  const mid=bp+bo,risk=bs;
-  if(bs<=0||(raise&&bs<=bo)){$('bres').innerHTML=`<p class="cc-need">${raise?'相手の賭け額より大きいレイズ額を入れてください':'ベット額を入れてください'}</p>`;$('tbl').innerHTML=''}
-  else{const ff=risk/(mid+risk);
-    /* ブラフの割合：相手がコールしてもしなくても同じになる割合（＝相手の必要勝率） */
-    const bf=s=>(s-bo)/(bp+2*s),bl=bf(bs),vb=(1-bl)/bl;
-    $('bres').innerHTML=`<div class="cc-big red"><small>必要フォールド率</small><b>${pct(ff)}</b></div>${bar(ff,'r')}
-      <ul class="cc-list"><li><b>${r1(risk)}</b> を賭けて、真ん中の <b>${r1(mid)}</b> を取りにいく</li>
-      <li>相手が <b>${pct(ff)}</b> より多く降りれば、手が何でも得（${r1(mid/risk)} : 1）</li>
-      ${raise?'':`<li>ポットの約 <b>${Math.round(bs/bp*100)||0}%</b> のベット</li>`}</ul>
-      <div class="cc-freq"><p class="cc-ft">ブラフの頻度（リバーの目安）</p>
-        <div class="cc-big sm"><small>${raise?'レイズする手':'ベットする手'}のうちブラフ</small><b>${pct(bl)}</b></div>${bar(bl,'g')}
-        <ul class="cc-list"><li>強い手 : ブラフ ＝ <b>${r1(vb)} : 1</b>（ブラフ1回につき、強い手 ${r1(vb)} 回）</li>
-        <li>例：強い手が <b>6</b> 通りあるなら、ブラフは <b>${r1(6/vb)}</b> 通りまで</li>
-        <li>この割合だと、相手はコールしても降りても得も損もしない（相手の必要勝率も <b>${pct(bl)}</b>）</li>
-        <li>これより多くブラフすると、よくコールする相手に負ける。少ないと、よく降りる相手からもっと取れたのにもったいない</li>
-        <li>フロップ・ターンは、外れても後で当たる手（ドロー）があるので、これより多めにブラフしてよい</li></ul></div>`;
-    /* サイズごとの早見表 */
-    $('tbl').innerHTML=`<table class="cc-t"><tr><th>サイズ</th><th>${raise?'レイズ後':'ベット'}</th><th>必要<br>フォールド率</th><th>ブラフの<br>割合</th><th>強い手<br>: ブラフ</th></tr>`+
-      sizes.map(([f])=>{const s=raise?Math.round(bo+(bp+bo*2)*f):Math.round(bp*f);if(s<=0||s<=bo)return'';const x=s/(mid+s),b=bf(s);
-        return`<tr class="${s===Math.round(bs)?'on':''}"><td>${sizes.find(z=>z[0]===f)[1]}</td><td>${s}</td><td>${pct(x)}</td><td class="y">${pct(b)}</td><td class="w">${r1((1-b)/b)} : 1</td></tr>`}).join('')+'</table>'}
-}
-draw();
-})();
-</script>
 <script>
 /* =====================================================================
    ボード判定の計算部品：役の強さ・ドロー・相手の手を全部調べた勝率
@@ -1234,61 +1086,9 @@ function bvJudge(h,b){
   if(tone==='fold')tips.push('勝ち目が少なく、当たるカードもほぼない。ブラフするならリバーまで待つか、乾いたボードで小さく1回だけ。');
   return{label,tone,lines,tips,A};
 }
-
-/* ===== ボード判定の画面：手札とボードを選ぶと、バリューかブラフかを出す ===== */
-(function(){
-"use strict";
-const box=document.getElementById('pf-bv');if(!box)return;
-const KEY='pokerTrainer.bv.v1',SC=['ss','sh','sd','sc'];
-let S={c:[null,null,null,null,null,null,null],a:0};
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.c)&&v.c.length===7)S=v}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const face=c=>{const r=BV_RK[c>>2];return`<span class="cd ${SC[c&3]}">${r==='T'?'10':r}<span>${BV_SU[c&3]}</span></span>`};
-const NAMES=['手札','手札','フロップ','フロップ','フロップ','ターン','リバー'];
-
-box.innerHTML=`
-<p class="bv-lead">手札とボードを選ぶと、ベットするなら「バリュー（強い手で払わせる）」か「ブラフ」か、それとも打たないかを判定します。</p>
-<div class="bv-slots"><div class="bv-grp"><small>手札</small><div id="bv-h"></div></div><div class="bv-grp"><small>ボード（3〜5枚）</small><div id="bv-b"></div></div></div>
-<div class="bv-bar"><span id="bv-cur"></span><button type="button" id="bv-clr">全部消す</button></div>
-<div id="bv-pick" class="bv-pick"></div>
-<div id="bv-out"></div>`;
-const $=id=>document.getElementById('bv-'+id);
-
-function slot(k){const c=S.c[k];return`<button type="button" class="bv-s${S.a===k?' on':''}${c==null?' em':''}" data-s="${k}">${c==null?'<i>'+(k<2?'?':NAMES[k].slice(0,1))+'</i>':face(c)}</button>`}
-function draw(){
-  $('h').innerHTML=slot(0)+slot(1);
-  $('b').innerHTML=[2,3,4,5,6].map(slot).join('');
-  $('cur').textContent=S.a<7?`次に選ぶ：${NAMES[S.a]}${S.a>=2?'（'+(S.a-1)+'枚目）':''}`:'カードを変えるときは上の枠をタップ';
-  const used=new Set(S.c.filter(x=>x!=null));
-  let g='';for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s;g+=`<button type="button" class="bv-c ${SC[s]}" data-c="${c}"${used.has(c)?' disabled':''}>${BV_RK[r]==='T'?'10':BV_RK[r]}<span>${BV_SU[s]}</span></button>`}
-  $('pick').innerHTML=g;
-  result();
-}
-function result(){
-  const h=S.c.slice(0,2),b=[];for(let k=2;k<7&&S.c[k]!=null;k++)b.push(S.c[k]);
-  if(h.includes(null)||b.length<3){$('out').innerHTML=`<p class="bv-need">${h.includes(null)?'手札を2枚選んでください':'ボードを3枚以上（左から順に）選んでください'}</p>`;return}
-  const J=bvJudge(h,b),st=['','','','フロップ','ターン','リバー'][b.length];
-  $('out').innerHTML=`<div class="bv-ans ${J.tone}"><small>${st}・${h.map(bvStr).join(' ')}</small><b>${J.label}</b>
-    <ul>${J.lines.map(x=>'<li>'+x+'</li>').join('')}</ul>${J.tips.map(x=>'<p>'+x+'</p>').join('')}</div>
-    <p class="bv-note">相手の手は「残りのカードから考えられる2枚すべて」として計算しています。実際は、ここまでの流れで相手の手はしぼられるので、相手が強そうなら判定より慎重に。</p>`;
-}
-box.addEventListener('click',e=>{
-  const s=e.target.closest('[data-s]'),c=e.target.closest('[data-c]');
-  if(s){const k=+s.dataset.s;if(S.a===k&&S.c[k]!=null)S.c[k]=null;S.a=k;save();draw();return}
-  if(c){S.c[S.a>6?6:S.a]=+c.dataset.c;let n=S.c.findIndex(x=>x==null);S.a=n<0?7:n;save();draw()}
-});
-$('clr').onclick=()=>{S={c:[null,null,null,null,null,null,null],a:0};save();draw()};
-/* 実践問題から開く：手札とボードをそのまま入れる */
-window.PokerTrainer=Object.assign(window.PokerTrainer||{},{openBoardJudge(h,b){
-  S={c:[...h.map(bvParse),...b.map(bvParse)].concat([null,null,null,null,null]).slice(0,7),a:7};
-  const n=S.c.findIndex(x=>x==null);if(n>=0)S.a=n;save();draw();
-  if(window.PokerTrainer.go)window.PokerTrainer.go('bv');window.scrollTo(0,0);
-}});
-draw();
-})();
 </script>
 <script>
-/* ===== プリフロップ表ドリルと「表で調べる」：ヨコサワ式ハンドレンジ（リング／トーナメント） =====
+/* ===== プリフロップ表ドリル：ヨコサワ式ハンドレンジ（リング／トーナメント） =====
    手札をランクに分け、席ごとに「何ランク以上で参加」で決める。リングとトーナメントで表とルールが少しちがう。
    前の版（ZeroSpoker の戦略表）は drill.before-yokosawa.js に残してある。 */
 (function(){
@@ -1484,50 +1284,6 @@ function answer(a){
   $('pf-next').style.display='block';
 }
 
-/* =====================================================================
-   表で調べる：遊び方・人数・席・前のレイズ・手札を入れると、ヨコサワ式の判断を出す
-   ===================================================================== */
-const LKEY='pokerTrainer.yklook.v1';
-let LK={g:'ring',n:6,me:null,op:'none',r1:null,r2:null,so:'s'};
-try{Object.assign(LK,JSON.parse(localStorage.getItem(LKEY))||{})}catch(e){}
-if(!G[LK.g])LK.g='ring';if(!G.ring.SEATS[LK.n])LK.n=6;
-function lookSet(k,v){
-  const L=LK;
-  if(k==='clear'){L.r1=L.r2=null}
-  else if(k==='n'){L.n=+v;L.me=null;L.op='none'}
-  else if(k==='me'){L.me=v;L.op='none'}
-  else L[k]=v;
-  try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}
-  lookDraw();
-}
-function lookDraw(){
-  const L=LK,box=$('pf-look');if(!box)return;
-  const g=L.g,D=G[g];
-  const grp=(t,k,opts,cls)=>`<p class="lk-t">${t}</p><div class="lk-g ${cls||''}">${opts.map(([v,l])=>`<button type="button" class="lk-b${String(L[k])===String(v)?' on':''}" data-k="${k}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
-  const seats=D.SEATS[L.n].map(x=>x[0]),mi=seats.indexOf(L.me);
-  let h=grp('① 遊び方','g',[['ring','リング'],['tour','トーナメント']],'c2');
-  h+=grp('② 参加人数','n',[[6,'6人'],[9,'9人']],'c2');
-  h+=grp('③ あなたの席','me',seats.map(p=>[p,p]),L.n===9?'c9':'c6');
-  if(L.me)h+=grp('④ 前にレイズした人','op',[['none',L.me==='BB'?'なし（BBはこの場面なし）':'なし（全員フォールド）'],...seats.slice(0,mi).map(p=>[p,p])],L.n===9?'c9':'c6');
-  const ranks=[...R].map(r=>[r,r==='T'?'10':r]);
-  h+=`<div class="lk-hd"><p class="lk-t">手札</p><button type="button" class="lk-clr" data-k="clear">手札を消す</button></div>`+grp('1枚目','r1',ranks,'c7')+grp('2枚目','r2',ranks,'c7');
-  if(L.r1&&L.r2&&L.r1!==L.r2)h+=grp('マーク','so',[['s','同じマーク（スーテッド）'],['o','ちがうマーク（オフスート）']],'c2');
-  let need='';
-  if(!L.me)need='あなたの席を選んでください';
-  else if(L.me==='BB'&&L.op==='none')need='BBは、前にレイズした人を選んでください';
-  else if(!L.r1||!L.r2)need='手札を2枚選んでください';
-  if(need)h+=`<p class="lk-need">${esc(need)}</p>`;
-  else{
-    let i=R.indexOf(L.r1),j=R.indexOf(L.r2);if(i>j){const t=i;i=j;j=t}
-    const k=i===j?i*13+i:L.so==='s'?i*13+j:j*13+i,op=L.op==='none'?null:L.op,d=decide(g,L.n,L.me,op,k);
-    const tone=d.a==='fold'?'fold':d.a==='call'?'call':'raise';
-    h+=`<div class="lk-ans ${tone}"><small>${esc(H[k])}・${D.name}・${L.n}人卓・${esc(L.me)}・${op?esc(op)+'がレイズ':'前は全員フォールド'}</small><b>${ACT_JP[d.a]}</b>
-      <p class="yk-rk1"><span style="background:${D.RK[d.r].c};color:${D.RK[d.r].f}">${esc(D.RK[d.r].l)}</span>${esc(D.RK[d.r].d)}</p><p>${d.why.map(esc).join('<br>')}</p></div>${seatTable(g,L.n,L.me,op)}${actGrid(g,L.n,L.me,op,k)}`;
-  }
-  h+=`<details class="yk-more"><summary>ランク表とルールをまとめて見る（${D.name}）</summary>${rankGrid(g,-1)}${seatTable(g,L.n,L.me,L.op==='none'?null:L.op)}${rules(g)}</details>`;
-  box.innerHTML=h;
-}
-
 function mount(){
   const root=document.getElementById('poker-trainer');if(!root)return;
   const box=document.getElementById('pf-drill');
@@ -1551,12 +1307,208 @@ function mount(){
   });
   $('pf-next').onclick=()=>{show();box.scrollIntoView({block:'start',behavior:'smooth'})};
   $('pf-reset').onclick=()=>{if(!confirm('ドリルの正解数と記録を消します（リング・トーナメントとも）。よろしいですか？'))return;ST.st={};save();stats()};
-  const lk=document.getElementById('pf-look');
-  lk.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lookSet(b.dataset.k,b.dataset.v)});
-  show();lookDraw();
+  show();
 }
 mount();
 window.PokerTrainer=Object.assign(window.PokerTrainer||{},{yk:{G,decide,H}});
+})();
+</script>
+<script>
+/* ===== レンジ分析：相手のポジションのレンジが、ボードとストリートごとにどれだけ強いか・ブラフ候補はどれか =====
+   元は range-strength.html（開発/練習用/range-strength.src.html に置いてある）。
+   ・ランク表は表ドリルと同じヨコサワ式（リング）の表（PokerTrainer.yk.G.ring.YK）を使う。range-strength.html の G と169マス同じ。
+   ・役の強さはボード判定の bvEv・bvSt（bv-engine.js）を使う。元の ev・stv・cmp は使わない。
+   ・POS と BD は元のまま。 */
+(function(){
+"use strict";
+const box=document.getElementById('pf-rs');if(!box)return;
+
+/* ===== データ（range-strength.html のまま） ===== */
+// ポジション名と、参加できる一番下のランク（7=SS 6=S 5=A 4=B 3=C 2=D 1=境目）
+const POS=[['UTG・HJ',4],['CO',3],['BTN・SB',2],['BB（BTNにコール）',1]];
+// ボード：c=フロップ〜リバーの5枚、n=説明、ref=ストリートごとの[強い手の基準, 中くらいの手の基準]
+// 基準の手と同じかそれ以上の役なら、その段階に入る
+const BD={
+'K高ドライ':{c:['Ks','8d','3c','7h','2s'],n:'ドローが少ない。AK以上のトップペアやオーバーペアが強い手。',ref:[[['Ac','Kh'],['8h','2c']],[['Ac','Kh'],['9c','9h']],[['Ac','Kh'],['9c','9h']]]},
+'A高ドライ':{c:['As','7d','2c','Qh','4s'],n:'Aを持つ手が多いレンジほど有利。レイズした側が打ちやすいボード。',ref:[[['Ac','Kh'],['7h','3c']],[['Ac','Kh'],['Qc','3d']],[['Ac','Kh'],['Qc','3d']]]},
+'ウェット':{c:['Jh','Th','8c','2s','4h'],n:'ストレートとフラッシュのドローだらけ。リバーでフラッシュが完成する。',ref:[[['8s','8d'],['Jc','3d']],[['8s','8d'],['Jc','3d']],[['Qs','9s'],['4c','2c']]]},
+'低いつながり':{c:['7s','6s','5d','Kc','8h'],n:'低いカードがつながっていて、コールした側のレンジに当たりやすい。リバーでストレートが簡単にできる。',ref:[[['5c','5h'],['7c','2d']],[['5c','5h'],['7c','2d']],[['4c','2d'],['5c','5h']]]},
+'モノトーン':{c:['Qh','9h','4h','2c','7s'],n:'フロップで同じスートが3枚。フラッシュを持つかどうかと、ハート1枚のドローが大事。',ref:[[['4c','4d'],['Qc','3d']],[['4c','4d'],['Qc','3d']],[['4c','4d'],['Qc','3d']]]},
+'ペアボード':{c:['Ks','Kd','5c','9h','5d'],n:'Kを持っているかどうかが大きい。リバーでボードが2ペアになる。',ref:[[['Kh','2c'],['2c','2h']],[['Kh','2c'],['5h','2c']],[['5h','2c'],['9c','2c']]]}};
+const TL={s:'強い',m:'中',d:'ドロー',w:'弱い'},TO={s:0,m:1,d:2,w:3};
+const RK='AKQJT98765432',SY={s:'♠',h:'♥',d:'♦',c:'♣'},SC={s:'ss',h:'sh',d:'sd',c:'sc'};
+const KEY='pokerTrainer.rs.v1';
+const RAND='ランダム';
+let pos=2,ty='K高ドライ',st=0,RB=null;/* RB＝ランダムで作ったボード（BD と同じ形） */
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved){if(POS[saved.pos])pos=saved.pos;if(BD[saved.ty])ty=saved.ty;if(saved.st>=0&&saved.st<=2)st=saved.st}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({pos,ty,st,rb:RB?RB.c:null}))}catch(e){}};
+
+/* ===== カードの形をそろえる ===== */
+// 'Ks' → {r:13, s:'s', k:'Ks', c:bvEv 用の番号}
+const SU='shdc';
+const P=x=>{const i='23456789TJQKA'.indexOf(x[0]);return{r:i+2,s:x[1],k:x,c:i*4+SU.indexOf(x[1])}};
+const RN=r=>({14:'A',13:'K',12:'Q',11:'J',10:'10'}[r]||String(r));
+const ids=cs=>cs.map(c=>c.c);
+/* 役の強さ：bvEv の点数（大きいほど強い）と、それを [役の種類, 数字…] に読みかえたもの（役の名前を決めるのに使う） */
+const sc=cs=>bvEv(ids(cs));
+function arr(v){const d=[];for(let i=0;i<5;i++){d.unshift(v%16);v=Math.floor(v/16)}return[v,...d.filter(x=>x>0).map(x=>x+1)]}
+const mask=cs=>cs.reduce((m,c)=>m|1<<(c.r-2),0);
+
+/* ===== ランダムなボード：52枚から5枚。「強い・中」の基準（ref）はボードの形から自動で決める =====
+   ペアボード：強い＝そのペアのトリップス以上、中＝いちばん小さいポケットペア（ボードと合わせて2ペア）以上
+   ドローが多い（同じマーク3枚以上、または3枚がつながっている）：強い＝いちばん下のカードのセット以上、中＝トップペア（弱いキッカー）以上
+   ばらばら：強い＝トップペア＋強いキッカー（AかK）以上、中＝2番目のペア以上
+   基準はフロップの形で決めて、ターン・リバーも同じ手を使う（今の6種類と同じ考え方。ユーザーの希望） */
+const ALL=[];for(const r of RK)for(const s of SU)ALL.push(r+s);
+function shape(cs){
+  const b=cs.map(P),cnt={},suit={};b.forEach(c=>{cnt[c.r]=(cnt[c.r]||0)+1;suit[c.s]=(suit[c.s]||0)+1});
+  const d=Object.keys(cnt).map(Number).sort((a,b)=>b-a),pr=d.filter(r=>cnt[r]>=2),ms=Math.max(...Object.values(suit));
+  const lo=d.concat(d.includes(14)?[1]:[]);let conn=false;
+  for(const x of lo)if(lo.filter(y=>y<=x&&y>=x-4).length>=3)conn=true;
+  return{d,cnt,pr,ms,conn,paired:pr.length>0,wet:ms>=3||conn};
+}
+function autoRef(cs,avoid){
+  /* cs＝フロップ3枚、avoid＝ボード5枚（ターン・リバーと重ならないように）。基準の2枚は、ボードに多いマークを避けて別々のマークにする（フラッシュにならないように） */
+  const S=shape(cs),used=new Set(avoid||cs),R=r=>'23456789TJQKA'[r-2];
+  const sc={};(avoid||cs).forEach(k=>sc[k[1]]=(sc[k[1]]||0)+1);
+  const order=[...SU].sort((a,b)=>(sc[a]||0)-(sc[b]||0));let last=null;
+  const pick=r=>{for(const s of order){const k=R(r)+s;if(!used.has(k)&&s!==last){used.add(k);last=s;return k}}for(const s of order){const k=R(r)+s;if(!used.has(k)){used.add(k);last=s;return k}}return null};
+  const onB=new Set((avoid||cs).map(k=>P(k).r));/* ボード5枚に出ている数字（キッカーやポケットペアがボードとペアにならないように） */
+  const low=()=>{for(let r=2;r<=14;r++)if(!onB.has(r)){const k=pick(r);if(k)return k}return null};
+  let strong,mid;
+  if(S.paired){const p=S.pr[0],q=[2,3,4,5,6,7,8,9,10,11,12,13,14].find(r=>!onB.has(r));strong=[pick(p),low()];last=null;mid=[pick(q),pick(q)]}
+  else if(S.wet){const lr=S.d[S.d.length-1];strong=[pick(lr),pick(lr)];last=null;mid=[pick(S.d[0]),low()]}
+  else{const top=S.d[0];strong=[pick(top),pick(top===14?13:14)];last=null;mid=[pick(S.d[1]),low()]}
+  return[strong,mid];
+}
+function autoText(cs){
+  const S=shape(cs.slice(0,3)),w=[];
+  w.push(RN(S.d[0])+'高');
+  if(S.paired)w.push('ペアボード');
+  if(S.ms>=3)w.push('同じマーク3枚');else if(S.ms===2)w.push('フラッシュドローあり');
+  if(S.conn)w.push('つながっている');
+  if(!S.paired&&S.ms<2&&!S.conn)w.push('ばらばら（ドローが少ない）');
+  const rule=S.paired?'強い＝ボードのペアのトリップス以上、中＝いちばん小さいポケットペア（ボードと合わせて2ペア）以上':S.wet?'強い＝いちばん下のカードのセット以上、中＝トップペア（弱いキッカー）以上':'強い＝トップペア＋AかKのキッカー以上、中＝2番目のペア以上';
+  return{n:'ランダム：'+w.join('・')+'。',rule:'フロップの基準（自動）：'+rule+'。ターン・リバーもフロップと同じ基準の手で比べます（ほかのボードと同じ考え方）。'};
+}
+function makeRand(c){
+  if(!c){const d=ALL.slice();for(let i=0;i<5;i++){const j=i+Math.floor(Math.random()*(d.length-i));[d[i],d[j]]=[d[j],d[i]]}c=d.slice(0,5)}
+  const t=autoText(c);const f=autoRef(c.slice(0,3),c);return{c,n:t.n,rule:t.rule,ref:[f,f,f]};
+}
+if(saved&&saved.ty===RAND&&Array.isArray(saved.rb)&&saved.rb.length===5&&new Set(saved.rb).size===5&&saved.rb.every(k=>ALL.includes(k))){RB=makeRand(saved.rb);ty=RAND}
+const getB=()=>ty===RAND?RB:BD[ty];
+
+/* ===== ドロー判定（フロップ・ターンのみ）：ストレートの判定は bvSt を使う ===== */
+function draw(h,b){const all=h.concat(b);let fd=false;for(const s of SU){if(all.filter(c=>c.s===s).length===4&&h.some(c=>c.s===s))fd=true}
+  const m=mask(all),bm=mask(b),base=bvSt(m);let n=0;for(let x=0;x<13;x++){const nv=bvSt(m|1<<x);if(nv>base&&nv>bvSt(bm|1<<x))n++}
+  return fd&&n?'強いドロー':fd?'フラッシュドロー':n>=2?'オープンエンド':n===1?'ガットショット':null}
+/* ボードとの関係で表示名を決める（v は [役の種類, 数字…]） */
+function label(h,b,v){const bc={};b.forEach(c=>bc[c.r]=(bc[c.r]||0)+1);const bp=Object.values(bc).some(n=>n>=2);const d=[...new Set(b.map(c=>c.r))].sort((a,b)=>b-a);const pk=h[0].r===h[1].r;
+  switch(v[0]){case 8:return'ストレートフラッシュ';case 7:return'フォーカード';case 6:return'フルハウス';case 5:return'フラッシュ';case 4:return'ストレート';
+  case 3:if(pk&&h[0].r===v[1])return'セット';if(bc[v[1]]>=3)return'何もない手';return'トリップス';
+  case 2:{if(bc[v[1]]>=2&&bc[v[2]]>=2)return'何もない手';if(bp){const own=bc[v[1]]>=2?v[2]:v[1];if(pk)return own>d[0]?'オーバーペア':'ポケットペア';return RN(own)+'のペア'}return'2ペア'}
+  case 1:{const p=v[1];if(bc[p]>=2)return'何もない手';if(pk)return p>d[0]?'オーバーペア':'ポケットペア';if(p===d[0])return'トップペア';if(p===d[1])return'2番目のペア';return'小さいペア'}
+  default:return'何もない手'}}
+
+/* ===== レンジ展開：表ドリルと同じランク表（0=SS…6=境目、7=×）を、元の強さの数字（7=SS…1=境目、0=×）にして使う ===== */
+function range(min){const YK=window.PokerTrainer.yk.G.ring.YK,out=[];
+  for(let i=0;i<13;i++)for(let j=0;j<13;j++){if(7-YK[i*13+j]<min)continue;const a=RK[i],b=RK[j],S='shdc';
+    if(i===j){for(let x=0;x<4;x++)for(let y=x+1;y<4;y++)out.push([a+a,[a+S[x],a+S[y]]])}
+    else if(j>i){for(const s of S)out.push([a+b+'s',[a+s,b+s]])}
+    else{for(const s of S)for(const t of S)if(s!==t)out.push([b+a+'o',[b+s,a+t]])}}
+  return out}
+
+/* ===== 集計 ===== */
+function compute(){const B=getB(),board=B.c.slice(0,st+3).map(P),dead=new Set(B.c.slice(0,st+3));
+  const [rs,rm]=B.ref[st],vs=sc(rs.map(P).concat(board)),vm=sc(rm.map(P).concat(board)),turn=st===2?B.c.slice(0,4).map(P):null;
+  const grp=new Map(),tc={s:0,m:0,d:0,w:0};let tot=0,blf=0;
+  for(const [nm,cs] of range(POS[pos][1])){if(cs.some(c=>dead.has(c)))continue;const h=cs.map(P),v=sc(h.concat(board));tot++;
+    let lb=label(h,board,arr(v)),t;if(v>=vs)t='s';else if(v>=vm)t='m';else{const dl=st<2?draw(h,board):null;if(dl){t='d';lb=dl}else{t='w';if(st===2&&lb==='何もない手'&&draw(h,turn))lb='外れたドロー'}}
+    const bl=(st<2&&(t==='d'||(t==='w'&&lb==='何もない手')))||(st===2&&t==='w'&&(lb==='何もない手'||lb==='外れたドロー'));if(bl)blf++;
+    tc[t]++;const k=t+'|'+lb;if(!grp.has(k))grp.set(k,{t,lb,n:0,mx:v,ex:[],bl});const g=grp.get(k);g.n++;if(v>g.mx)g.mx=v;if(!g.ex.includes(nm))g.ex.push(nm)}
+  return{tot,tc,blf,gs:[...grp.values()].sort((a,b)=>TO[a.t]-TO[b.t]||b.mx-a.mx)}}
+
+/* ===== 表示 ===== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const card=(c,nw)=>`<span class="cd ${SC[c[1]]}${nw?' rs-new':''}">${c[0]==='T'?'10':c[0]}<span>${SY[c[1]]}</span></span>`;
+const nice=n=>n.replace(/T/g,'10');
+const exs=g=>g.ex.slice(0,6).map(nice).join('、')+(g.ex.length>6?' ほか':'');
+const pc=(n,tot)=>Math.round(n/tot*100);
+const row=(cls,a,b,n,tot,tag)=>`<div class="rs-rw ${cls}"><div class="rs-nm"><b>${esc(a)}</b><small>${esc(b)}</small></div><div class="rs-ct">${n}通り・${pc(n,tot)}%</div><span class="rs-pl">${esc(tag)}</span></div>`;
+const TY=Object.keys(BD);
+/* ===== 画面（1画面に収める形）：上に卓（まわりに席、真ん中にボードとストリート）、下に「強い手」「ブラフ候補」の大きな数字と割合の帯。
+   手のグループの一覧・ボードの選択・使い方は、押すと下から出る小窓に出す ===== */
+const SEAT_TOP=['BB','UTG','HJ'],SEAT_BOT=['SB','BTN','CO'];
+const SEAT_POS={UTG:0,HJ:0,CO:1,BTN:2,SB:2,BB:3};/* 席 → POS の番号（UTGとHJ、BTNとSBは同じレンジ） */
+let sheet=null;/* 開いている小窓：{k:'board'} / {k:'tier',t} / {k:'bluff'} / {k:'help'} */
+function seatBtn(p){return`<button type="button" class="rs-seat${SEAT_POS[p]===pos?' on':''}" data-k="seat" data-v="${p}">${p}</button>`}
+function sheetHTML(R){
+  if(!sheet)return'';
+  let h='',t='';
+  if(sheet.k==='board'){t='ボードを選ぶ';
+    h=`<button type="button" class="rs-bopt rnd==RAND?' on':''" data-k="rand"><span class="rs-dice">🎲</span><span class="rs-bt"><b>ランダム</b><small>52枚から毎回新しいボードを作る。強い・中の基準はボードの形から自動で決める</small></span></button>`+TY.map((k,i)=>`<button type="button" class="rs-bopt${k===ty?' on':''}" data-k="ty" data-v="${i}"><span class="rs-bc">${BD[k].c.slice(0,3).map(c=>card(c)).join('')}</span><span class="rs-bt"><b>${esc(k)}</b><small>${esc(BD[k].n)}</small></span></button>`).join('')}
+  else if(sheet.k==='tier'){const gs=R.gs.filter(g=>g.t===sheet.t);t=`${TL[sheet.t]}手 ${pc(R.tc[sheet.t],R.tot)}%（${R.tc[sheet.t]}通り）`;
+    h=gs.length?gs.map(g=>row(g.t,g.lb,exs(g),g.n,R.tot,TL[g.t])).join(''):'<p class="rs-note">この段階の手はありません</p>'}
+  else if(sheet.k==='bluff'){const bg=R.gs.filter(g=>g.bl).sort((a,b)=>b.n-a.n);t=`ブラフ候補 ${pc(R.blf,R.tot)}%（${R.blf}通り）`;
+    h=`<p class="rs-note">${st<2?'ドローと何もない手が、セミブラフや打ち続けの候補。':'ショーダウンで勝てない手が、リバーのブラフ候補。'}</p>`+(bg.length?bg.map(g=>row('b',g.lb,exs(g),g.n,R.tot,'ブラフ')).join(''):'<p class="rs-note">このレンジにはブラフ候補がほとんどない</p>')}
+  else{t='使い方';
+    h=`<p class="rs-note">相手の席を押すと、その席のレンジ（参加してくる手の範囲）が、このボードでどれくらい強いかを数えます。「強い手」「ブラフ候補」や、下の色の名前を押すと、どんな手が入っているかが出ます。</p>
+      <p class="rs-note"><b>強い</b>＝基準の手と同じかそれ以上の役。<b>中</b>＝そこそこの役。<b>ドロー</b>＝フラッシュやストレートの待ち（フロップ・ターンだけ）。<b>弱い</b>＝それ以外。</p>
+      <p class="rs-note">このボード：${esc(getB().n)}${ty===RAND?'<br>'+esc(RB.rule):''}</p>
+      <p class="rs-note">レンジはヨコサワハンドレンジ（リング・6人卓）。UTG・HJはB以上、COはC以上、BTN・SBはD以上、BBのBTNへのコールは境目以上。UTGとHJ、BTNとSBは同じレンジ。ボードと重なる組み合わせは除いている。</p>`}
+  return`<div class="rs-scrim" data-k="close"><div class="rs-sheet" role="dialog" aria-label="${esc(t)}"><div class="rs-sh"><b>${esc(t)}</b><button type="button" class="rs-x" data-k="close" aria-label="閉じる">×</button></div><div class="rs-sb">${h}</div></div></div>`;
+}
+function draw2(){
+  if(!(window.PokerTrainer&&window.PokerTrainer.yk)){box.innerHTML='<p class="rs-note">読み込み中…</p>';return}
+  const R=compute(),n=st+3,B=getB();
+  box.innerHTML=`<div class="rs-wrap">
+    <div class="rs-hd"><span>相手の席</span><button type="button" class="rs-help" data-k="help">使い方</button></div>
+    <div class="rs-table">
+      <div class="rs-seats top">${SEAT_TOP.map(seatBtn).join('')}</div>
+      <div class="rs-felt">
+        <div class="rs-brow"><button type="button" class="rs-bsel" data-k="board"><b>${esc(ty)}</b><span>ボード変更 ▾</span></button>${ty===RAND?'<button type="button" class="rs-again" data-k="rand" aria-label="新しいランダムのボード">🎲 もう一回</button>':''}</div>
+        <div class="rs-board">${B.c.slice(0,n).map((c,i)=>card(c,st>0&&i===n-1)).join('')}${'<span class="cd rs-ph"></span>'.repeat(5-n)}</div>
+        <div class="rs-st">${['フロップ','ターン','リバー'].map((t,i)=>`<button type="button" class="${st===i?'on':''}" data-k="st" data-v="${i}">${t}</button>`).join('')}</div>
+      </div>
+      <div class="rs-seats bot">${SEAT_BOT.map(seatBtn).join('')}</div>
+    </div>
+    <div class="rs-hd"><span>相手のレンジ</span><span class="rs-all">全<b>${R.tot}</b>通り</span></div>
+    <div class="rs-big">
+      <button type="button" class="rs-kpi s" data-k="tier" data-v="s"><span>強い手 ›</span><b>${pc(R.tc.s,R.tot)}<small>%</small></b></button>
+      <button type="button" class="rs-kpi b" data-k="bluff"><span>ブラフ候補 ›</span><b>${pc(R.blf,R.tot)}<small>%</small></b></button>
+    </div>
+    <div class="rs-bar">${['s','m','d','w'].filter(t=>R.tc[t]).map(t=>`<i class="${t}" style="width:${R.tc[t]/R.tot*100}%"></i>`).join('')}</div>
+    <div class="rs-leg">${['s','m','d','w'].map(t=>`<button type="button" data-k="tier" data-v="${t}"><i class="${t}"></i>${TL[t]} <b>${pc(R.tc[t],R.tot)}%</b></button>`).join('')}</div>
+  </div>${sheetHTML(R)}`;
+  fit();
+}
+/* 画面の高さぴったりにする（上の見出しの下から、画面の下まで） */
+function fit(){
+  if(box.hidden)return;
+  const top=box.getBoundingClientRect().top+window.scrollY,root=document.getElementById('poker-trainer');
+  const pb=root?parseFloat(getComputedStyle(root).paddingBottom)||0:0;
+  box.style.height=Math.max(420,window.innerHeight-top-pb)+'px';
+}
+addEventListener('resize',fit);
+new MutationObserver(()=>{if(box.hidden&&sheet){sheet=null;draw2()}fit()}).observe(box,{attributes:true,attributeFilter:['hidden']});
+box.addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='close'){if(b.classList.contains('rs-scrim')&&e.target!==b)return;sheet=null}
+  else if(k==='seat'){pos=SEAT_POS[v];save()}
+  else if(k==='ty'){ty=TY[+v];RB=null;save();sheet=null}
+  else if(k==='st'){st=+v;save()}
+  else if(k==='board')sheet={k:'board'};
+  else if(k==='rand'){RB=makeRand();ty=RAND;save();sheet=null}
+  else if(k==='tier')sheet={k:'tier',t:v};
+  else if(k==='bluff')sheet={k:'bluff'};
+  else if(k==='help')sheet={k:'help'};
+  draw2();
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;draw2()}});
+draw2();
+/* 動作確認用：元の range-strength.html と答えを比べるため、計算だけを外から呼べるようにする */
+window.PokerTrainer=Object.assign(window.PokerTrainer||{},{rs:{compute:(p,t,s)=>{const o=[pos,ty,st];pos=p;ty=t;st=s;const r=compute();[pos,ty,st]=o;return r},POS,BD}});
 })();
 </script>
 <script>
@@ -1568,9 +1520,7 @@ const root=document.getElementById('poker-trainer');if(!root)return;
 const SCREENS={
   hands:{name:'実践問題',el:null},
   pf:{name:'表ドリル',el:'pf-drill'},
-  look:{name:'表で調べる',el:'pf-look'},
-  calc:{name:'計算',el:'pf-calc'},
-  bv:{name:'ボード判定',el:'pf-bv'}
+  rs:{name:'レンジ分析',el:'pf-rs'}
 };
 const menu=document.getElementById('pt-menu'),sub=document.getElementById('pt-sub'),title=root.querySelector('.pt-title');
 let cur='menu';
