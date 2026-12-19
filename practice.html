@@ -982,6 +982,10 @@ renderHist();start();
 #poker-trainer #pf-rs .rs-again{min-height:30px;padding:0 10px;font-size:12px;border-radius:999px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);border:1.5px solid #fff;box-shadow:0 2px 0 #000;white-space:nowrap}
 #pf-rs .rs-dice{flex:none;width:58px;text-align:center;font-size:28px;line-height:1}
 #poker-trainer #pf-rs .rs-bopt.rnd{border-style:dashed}
+/* 場面の1行（選んだ席がどうやって参加したか） */
+#pf-rs .rs-scene{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap}
+#pf-rs .rs-scene b{flex:none;padding:1px 8px;border-radius:999px;background:#fff;color:#111;font-size:11px;font-weight:900}
+@media (max-height:600px){#pf-rs .rs-wrap{gap:5px}#pf-rs .rs-table{gap:4px}}
 /* ===== 実践問題を1画面に収める（hands-fit.js が #poker-trainer に hands-mode を付けている間だけ効く） ===== */
 #poker-trainer.hands-mode{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 #poker-trainer.hands-mode>*{flex:none}
@@ -1606,6 +1610,8 @@ const TY=Object.keys(BD);
    手のグループの一覧・ボードの選択・使い方は、押すと下から出る小窓に出す ===== */
 const SEAT_TOP=['BB','UTG','HJ'],SEAT_BOT=['SB','BTN','CO'];
 const SEAT_POS={UTG:0,HJ:0,CO:1,BTN:2,SB:2,BB:3};/* 席 → POS の番号（UTGとHJ、BTNとSBは同じレンジ） */
+/* 選んだ席が、プリフロップで何をして参加した場面か（POS と同じ順番） */
+const SCENE=['UTG か HJ が最初にレイズして参加','CO が最初にレイズして参加','BTN か SB が最初にレイズして参加','BTN のレイズに BB がコールして参加'];
 let sheet=null;/* 開いている小窓：{k:'board'} / {k:'tier',t} / {k:'bluff'} / {k:'help'} */
 function seatBtn(p){return`<button type="button" class="rs-seat${SEAT_POS[p]===pos?' on':''}" data-k="seat" data-v="${p}">${p}</button>`}
 function sheetHTML(R){
@@ -1638,6 +1644,7 @@ function draw2(){
       </div>
       <div class="rs-seats bot">${SEAT_BOT.map(seatBtn).join('')}</div>
     </div>
+    <div class="rs-scene"><b>場面</b><span>${SCENE[pos]}</span></div>
     <div class="rs-hd"><span>相手のレンジ</span><span class="rs-all">全<b>${R.tot}</b>通り</span></div>
     <div class="rs-big">
       <button type="button" class="rs-kpi s" data-k="tier" data-v="s"><span>強い手 ›</span><b>${pc(R.tc.s,R.tot)}<small>%</small></b></button>
