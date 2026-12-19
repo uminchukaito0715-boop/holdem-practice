@@ -104,6 +104,8 @@ details.fold>.in{padding-top:10px}
 .hdb .stn{color:var(--muted);font-weight:900;margin-right:4px}
 .hdb p{margin:2px 0}
 .hdb .cs b{font-family:'Alfa Slab One',sans-serif;font-weight:400;margin-right:2px}.hdb .cs b.red{color:#ff6b6f}
+.ev .aw{margin-left:6px;padding:1px 7px;border-radius:999px;background:#ffd23f;color:#1a1200;font-style:normal;font-size:10px;font-weight:900}
+.ev li.away{box-shadow:inset 3px 0 0 #ffd23f}
 .ev .none{display:block;padding:6px;color:var(--muted);font-size:12px}
 .ev details>summary{cursor:pointer;list-style:none;padding:6px;color:#cfcfd6;font-size:12px;font-weight:800}
 .ev details>summary::-webkit-details-marker{display:none}
@@ -185,7 +187,7 @@ details.fold>.in{padding-top:10px}
         ・●が緑の人は今つながっている人、灰色の人は通信が切れている（席は残っている）人です。四角はCPUです。<br>
         ・「最近の部屋」は、だれも接続していない24時間以内の部屋です。接続の印が残っていても、1時間以上まったく動いていない部屋はこちらに入れます（アプリを閉じたときに印が消えずに残ることがあるため）。<br>
         ・各部屋の「できごと」には、毎ハンドの結果（だれがいくら取ったか）も出ます。押すと、そのハンドのボード・アクション・見せた手札が開きます（ゲームの画面で全員に見えていたものだけ）。<br>
-        ・「できごと」は、この画面を開いている間に起きたことだけを記録します（この端末に24時間・部屋ごとに15件まで保存）。
+        ・「できごと」は、この画面を開いている間の変化と、ゲームが部屋ごとに残した記録（最近30ハンド・部屋の動き30件）を合わせて出します。24時間たつと出なくなります。黄色い線と「留守中」は、この画面を見ていなかった間のできごとです。記録が残るのは、ホストが新しい版で遊んだ部屋だけです。
       </p></div></details>
     </div>
   </div>
@@ -277,14 +279,14 @@ function render(){
   if(sheetOn){const sc=$('sheet').scrollTop;$('sheet').innerHTML=sheetHTML();$('sheet').scrollTop=sc}/* 開いている人の画面も新しい記録に */
 }
 
-/* ---- D：できごと（部屋ごと。この画面を開いている間の変化を記録。この端末に24時間・部屋ごとに15件まで） ---- */
+/* ---- D：できごと（部屋ごと。この画面を開いている間の変化はこの端末に24時間・部屋ごとに15件まで。開いていない間は下の LOG で補う） ---- */
 const EKEY='holdem-dev-events',DAY=86400000,MAXE=15,SHOW=3;
 let EV=[];try{EV=JSON.parse(localStorage.getItem(EKEY))||[]}catch(e){}
 const fresh=()=>{const now=Date.now();EV=EV.filter(e=>e&&e.h&&now-e.t<DAY)};fresh();
 const saveEv=()=>{try{localStorage.setItem(EKEY,JSON.stringify(EV))}catch(e){}};
 const openEv=new Set();/* 「もっと見る」を開いている部屋 */
-function addEv(h,k,txt,w,d){
-  EV.unshift({t:Date.now(),h,k,txt,w:w||null,...(d?{d}:{})});/* w＝だれのできごとか（pid か名前） */
+function addEv(h,k,txt,w,d,c){
+  EV.unshift({t:Date.now(),h,k,txt,w:w||null,...(d?{d}:{}),...(c?{c}:{})});/* w＝だれのできごとか（pid か名前） */
   let n=0;EV=EV.filter(e=>e.h!==h||++n<=MAXE);
   saveEv();schedule();
 }
@@ -292,9 +294,9 @@ function addEv(h,k,txt,w,d){
 const openHd=new Set();
 const hmT=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function evLi(e){
-  if(!e.d)return`<li><time>${hmT(e.t)}</time><span class="k-${esc(e.k)}">${esc(e.txt)}</span></li>`;
-  const id=e.h+':'+e.t;
-  return`<li><time>${hmT(e.t)}</time><details class="hd k-${esc(e.k)}" data-hd="${esc(id)}"${openHd.has(id)?' open':''}><summary>${esc(e.txt)}${e.d.ai?'<span class="ai">オールイン</span>':''}</summary>${hdHTML(e.d)}</details></li>`;
+  if(!e.d)return`<li${isAway(e)?' class="away"':''}><time>${hmT(e.t)}</time><span class="k-${esc(e.k)}">${esc(e.txt)}</span></li>`;
+  const id=e.h+':'+e.txt;
+  return`<li${isAway(e)?' class="away"':''}><time>${hmT(e.t)}</time><details class="hd k-${esc(e.k)}" data-hd="${esc(id)}"${openHd.has(id)?' open':''}><summary>${esc(e.txt)}${e.d.ai?'<span class="ai">オールイン</span>':''}</summary>${hdHTML(e.d)}</details></li>`;
 }
 const STN=['プリフロップ','フロップ','ターン','リバー'];
 function hdHTML(d){
@@ -306,9 +308,9 @@ function hdHTML(d){
   return`<div class="hdb">${bd}${acts}${sh}${rs}</div>`;
 }
 /* ゲームが毎ハンドの終わりに送る「そのハンドのまとめ」（lastHand）から、結果の1行と中身を作る */
-function handEv(h,st){
-  const L=st.lastHand,res=Array.isArray(L.res)?L.res:[],bb=st.bb||0;
-  const pidOf=n=>{const p=(st.players||[]).find(x=>x.name===n);return p&&p.pid||n};
+function handEv(h,st){const e=handMk(st.lastHand,st.bb,n=>{const p=(st.players||[]).find(x=>x.name===n);return p&&p.pid||n});addEv(h,e.k,e.txt,e.w,e.d,'hand')}
+function handMk(L,bb,pidOf){
+  const res=Array.isArray(L.res)?L.res:[];
   const total=res.reduce((a,r)=>a+(r.amount||0),0);
   const who=r=>(r.winners||[]).join('・');
   let txt;
@@ -323,21 +325,62 @@ function handEv(h,st){
   const d={b:Array.isArray(L.board)?L.board:[],a:acts,s:(Array.isArray(L.shown)?L.shown:[]).map(x=>[x.n,x.c,x.h]),
     r:res.map(r=>[r.label||'ポット',r.amount||0,who(r)+(r.split?'（分配）':''),r.fold?'全員フォールド':r.hand||'']),ai:acts.some(a=>/オールイン/.test(a[2]))};
   const ws=[...new Set(res.flatMap(r=>r.winners||[]))].map(pidOf);
-  addEv(h,bb&&total>=bb*20?'big':'hand',txt,ws.length?ws:null,d);
+  return{k:bb&&total>=bb*20?'big':'hand',txt,w:ws.length?ws:null,d};
+}
+/* ---- 留守中の記録：ゲーム（ホストのアプリ）が <部屋>/log に残した、最近のハンドと部屋の動き。読むだけ ----
+   形：{v:1,hands:[{t,bb,L:lastHand と同じ形,w:{名前:pid}}],evs:[{t,c,n:名前,w:pid}]}（どちらも新しい順、30件まで）。c＝start/end/in/out/rebuy/bust */
+const LOGN=30,CKEY='holdem-dev-logclr',SKEY='holdem-dev-seen',NEAR=180000;
+const LOG=new Map();/* 部屋 -> 記録から作ったできごと（新しい順） */
+let CLR={};try{CLR=JSON.parse(localStorage.getItem(CKEY))||{}}catch(e){}
+const LOGEV={start:['play',()=>'対戦が始まった'],end:['dim',()=>'ゲームが終わった'],in:['good',n=>n+' が入った'],out:['bad',n=>n+' の通信が切れた'],rebuy:['dim',n=>n+' がリバイした'],bust:['bad',n=>n+' が脱落した']};
+function setLog(h,o){
+  if(!o||o.v!==1){LOG.delete(h);return}
+  const now=Date.now(),out=[],ok=t=>Number.isFinite(t)&&t<now+600000;
+  (Array.isArray(o.hands)?o.hands:[]).slice(0,LOGN).forEach(x=>{
+    if(!x||!ok(x.t)||!x.L||typeof x.L!=='object')return;
+    try{const m=x.w&&typeof x.w==='object'?x.w:{};out.push({t:Math.min(x.t,now),h,c:'hand',log:1,...handMk(x.L,Number(x.bb)||0,n=>m[n]||n)})}catch(e){}/* 壊れた記録は飛ばす */
+  });
+  (Array.isArray(o.evs)?o.evs:[]).slice(0,LOGN).forEach(x=>{
+    if(!x||!ok(x.t)||!Object.prototype.hasOwnProperty.call(LOGEV,x.c))return;
+    const [k,f]=LOGEV[x.c];out.push({t:Math.min(x.t,now),h,c:x.c,log:1,k,txt:f(String(x.n||'?')),w:x.w||x.n||null});
+  });
+  LOG.set(h,out.sort((a,b)=>b.t-a.t));
+}
+/* 最後に見ていた時刻〜また見はじめた時刻の間が「留守中」。画面を開いたまま1分以上止まっていたとき（スマホを閉じたなど）も留守とみなす */
+let awayFrom=0,awayTo=Date.now(),lastTick=Date.now();try{awayFrom=Number(localStorage.getItem(SKEY))||0}catch(e){}
+function tick(){const now=Date.now();if(now-lastTick>60000){awayFrom=lastTick;awayTo=now}lastTick=now;try{localStorage.setItem(SKEY,String(now))}catch(e){}}
+const isAway=e=>!!(e.log&&awayFrom&&e.t>awayFrom&&e.t<awayTo);
+/* この画面で受け取った分と、残してある記録を合わせる。同じできごとは1つにする（ハンドは文が同じなら同じもの、ほかは種類と人が同じで3分以内） */
+function evList(h){
+  const now=Date.now(),mine=EV.filter(e=>e.h===h),lg=(LOG.get(h)||[]).filter(e=>now-e.t<DAY&&e.t>(CLR[h]||0)),used=new Set();
+  const out=mine.map(e=>{
+    if(!e.c&&!e.d)return e;
+    let best=null;
+    lg.forEach(l=>{if(used.has(l))return;
+      const dt=Math.abs(l.t-e.t),same=e.d?l.c==='hand'&&l.txt===e.txt:l.c===e.c&&String(l.w||'')===String(e.w||'')&&dt<NEAR;
+      if(same&&(!best||dt<Math.abs(best.t-e.t)))best=l});
+    if(!best)return e;
+    used.add(best);
+    return e.d&&best.t<e.t-NEAR?best:e;/* 留守のあとに受け取ったハンドは、終わった時刻の分かる記録のほうを出す */
+  });
+  return out.concat(lg.filter(l=>!used.has(l))).sort((a,b)=>b.t-a.t);
 }
 function evHTML(h){
-  const list=EV.filter(e=>e.h===h);
+  const list=evList(h);
   const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  const li=evLi;
-  const head=`<div class="evh"><span>できごと</span>${list.length?`<button type="button" data-clr="${esc(h)}">消す</button>`:''}</div>`;
-  if(!list.length)return`<div class="ev">${head}<span class="none">まだありません（この画面を開いている間に起きたことが出ます）</span></div>`;
+  const li=evLi,away=list.filter(isAway).length;
+  const head=`<div class="evh"><span>できごと${away?`<i class="aw">留守中 ${away}件</i>`:''}</span>${list.length?`<button type="button" data-clr="${esc(h)}">消す</button>`:''}</div>`;
+  if(!list.length)return`<div class="ev">${head}<span class="none">まだありません</span></div>`;
   const more=list.length>SHOW?`<details data-more="${esc(h)}"${openEv.has(h)?' open':''}><summary>もっと見る（あと${list.length-SHOW}件）</summary><ol>${list.slice(SHOW).map(li).join('')}</ol></details>`:'';
   return`<div class="ev">${head}<ol>${list.slice(0,SHOW).map(li).join('')}</ol>${more}</div>`;
 }
 $('main').addEventListener('click',e=>{
   const c=e.target.closest('[data-clr]');if(!c)return;
   if(!confirm(`部屋 ${rid(c.dataset.clr)} のできごとを消します。よろしいですか？`))return;
-  EV=EV.filter(x=>x.h!==c.dataset.clr);openEv.delete(c.dataset.clr);saveEv();render();
+  EV=EV.filter(x=>x.h!==c.dataset.clr);openEv.delete(c.dataset.clr);saveEv();
+  CLR[c.dataset.clr]=Date.now();for(const k in CLR)if(Date.now()-CLR[k]>DAY)delete CLR[k];
+  try{localStorage.setItem(CKEY,JSON.stringify(CLR))}catch(e){}
+  render();
 });
 const onTog=e=>{const d=e.target;if(!d.dataset)return;if(d.dataset.more){if(d.open)openEv.add(d.dataset.more);else openEv.delete(d.dataset.more)}if(d.dataset.hd){if(d.open)openHd.add(d.dataset.hd);else openHd.delete(d.dataset.hd)}};
 $('main').addEventListener('toggle',onTog,true);$('sheet').addEventListener('toggle',onTog,true);
@@ -356,14 +399,14 @@ function diff(h){
   if(!ready)return;
   if(!old){if(st||pres.length)addEv(h,'dim','部屋ができた');return}
   if(cur.lh&&cur.lh!==old.lh)handEv(h,st);
-  if(old.status!==cur.status){if(cur.status==='playing'&&old.status!=='playing')addEv(h,'play','対戦が始まった');if(cur.status==='over')addEv(h,'dim','ゲームが終わった')}
-  cur.here.forEach((nm,pid)=>{if(!old.here.has(pid))addEv(h,'good',seenBefore.has(pid)?`${nm} が戻ってきた`:`${nm} が入った`,pid)});
-  old.here.forEach((nm,pid)=>{if(!cur.here.has(pid))addEv(h,'bad',`${nm} の通信が切れた`,pid)});
+  if(old.status!==cur.status){if(cur.status==='playing'&&old.status!=='playing')addEv(h,'play','対戦が始まった',null,null,'start');if(cur.status==='over')addEv(h,'dim','ゲームが終わった',null,null,'end')}
+  cur.here.forEach((nm,pid)=>{if(!old.here.has(pid))addEv(h,'good',seenBefore.has(pid)?`${nm} が戻ってきた`:`${nm} が入った`,pid,null,'in')});
+  old.here.forEach((nm,pid)=>{if(!cur.here.has(pid))addEv(h,'bad',`${nm} の通信が切れた`,pid,null,'out')});
   if(cur.watch>old.watch)addEv(h,'dim',`観戦が入った（${cur.watch}人）`);
   if(cur.watch<old.watch)addEv(h,'dim',`観戦が抜けた（${cur.watch}人）`);
   cur.pl.forEach((p,k)=>{const o=old.pl.get(k);if(!o)return;
-    if(p.rebuys>o.rebuys)addEv(h,'dim',`${p.name} がリバイした`,k);
-    else if(p.out&&!o.out)addEv(h,'bad',`${p.name} が脱落した`,k)});
+    if(p.rebuys>o.rebuys)addEv(h,'dim',`${p.name} がリバイした`,k,null,'rebuy');
+    else if(p.out&&!o.out)addEv(h,'bad',`${p.name} が脱落した`,k,null,'bust')});
   /* ハンドが変わったら、前のハンドで大きく勝った人（BBの20倍以上増えた人） */
   if(old.handNo&&cur.handNo!==old.handNo&&bb){
     /* 新しいハンドの始めの持ち点 − 前のハンドの始めの持ち点（リバイした人は数えない） */
@@ -434,12 +477,12 @@ function sheetHTML(){
       <h4>見せた手札<small>（最近の5回）</small></h4>
       ${sh.length?`<div class="pshands">${sh.map(x=>`<div><span class="no">#${esc(x.n)}</span><span class="cs">${(x.c||[]).map(cardT).join('')}</span><span class="hn">${esc(x.h||'')}</span><span class="w ${x.w>0?'plus':x.w<0?'minus':''}">${x.w>0?'+':''}${fmt(x.w)}</span></div>`).join('')}</div>`:'<p class="note">まだ手札を見せていません。</p>'}`;
   }
-  const key=pk||pn,mine=EV.filter(e=>e.h===h&&(Array.isArray(e.w)?e.w.includes(key):e.w===key));
+  const key=pk||pn,mine=evList(h).filter(e=>(Array.isArray(e.w)?e.w.includes(key):e.w===key));
   const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  const evs=mine.length?`<div class="ev"><ol>${mine.map(evLi).join('')}</ol></div>`:'<p class="note">この画面を開いてからは、まだありません。</p>';
+  const evs=mine.length?`<div class="ev"><ol>${mine.map(evLi).join('')}</ol></div>`:'<p class="note">まだありません。</p>';
   return`<button type="button" class="sx" data-close aria-label="閉じる">×</button>${sheetOn.back?`<button type="button" class="back" data-wlback style="margin:0 0 8px;cursor:pointer">← 一覧に戻る</button>`:''}
     <h3>${esc(p?p.name:pn)}<small>部屋 ${esc(rid(h))}・今日 ${o?fmt(o.h):0}ハンド${p&&p.kind==='cpu'?'・CPU':''}</small></h3>
-    ${body}<h4>この人のできごと<small>（この画面を開いている間）</small></h4>${evs}
+    ${body}<h4>この人のできごと</h4>${evs}
     <p class="note" style="margin-top:12px;font-size:11px">ゲームの名札を押したときと同じ記録です（全員に見えているもの）。伏せた手札や、いまのハンドの中身は出しません。</p>`;
 }
 function openSheet(o){sheetOn=o;$('sheet').innerHTML=sheetHTML();$('sheet').scrollTop=0;$('sheet').setAttribute('aria-label',o.wl?'接続している人の一覧':(o.pn||'')+' の今日のプレイ');$('scrim').hidden=false;document.body.style.overflow='hidden'}
@@ -458,7 +501,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOn)closeSheet(
 function start(){
   if(!window.mqtt){setConn(false,'通信ライブラリを読み込めませんでした');return}
   const c=mqtt.connect(BROKER,{clientId:'hd_dev_'+Math.random().toString(36).slice(2,10),clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:12000});
-  c.on('connect',()=>{setConn(true,'リアルタイム接続中');c.subscribe([ROOT+'+/state',ROOT+'+/p/+'],{qos:0});
+  c.on('connect',()=>{setConn(true,'リアルタイム接続中');c.subscribe([ROOT+'+/state',ROOT+'+/p/+',ROOT+'+/log'],{qos:0});
     /* 開いた直後に届く「今の様子」はできごとにしない */
     setTimeout(()=>{ready=true},3000)});
   c.on('reconnect',()=>setConn(false,'再接続しています…'));
@@ -469,6 +512,7 @@ function onMsg(t,s){
   if(!t.startsWith(ROOT))return;
   const parts=t.slice(ROOT.length).split('/'),h=parts[0];if(!h)return;
   let o=null;if(s){try{o=JSON.parse(s)}catch(e){return}}
+  if(parts[1]==='log'&&parts.length===2){setLog(h,o);schedule();return}
   const r=room(h);
   if(parts[1]==='state'&&parts.length===2)r.state=o&&typeof o==='object'?o:null;
   else if(parts[1]==='p'&&parts[2]){if(o&&typeof o==='object'&&o.pid)r.pres.set(parts[2],o);else r.pres.delete(parts[2])}
@@ -476,9 +520,9 @@ function onMsg(t,s){
   diff(h);schedule();
 }
 let tm=0;function schedule(){if(!tm)tm=setTimeout(()=>{tm=0;render()},250)}
-setInterval(()=>{fresh();render()},5000);
+tick();setInterval(()=>{tick();fresh();render()},5000);
 /* 動作確認用：ブラウザの中だけで見本のデータを流す（通信には何も送らない） */
-window.__devTest={msg:onMsg,ready:v=>{ready=v}};
+window.__devTest={msg:onMsg,ready:v=>{ready=v},list:h=>evList(h),away:isAway};
 render();start();
 })();
 </script>
