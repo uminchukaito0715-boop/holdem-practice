@@ -389,6 +389,36 @@ function sizeScore(s,a){
   return Math.max(5,Math.round(near-dist*80)); // 理想の額から離れるほど減点
 }
 
+/* ---------- 動作ごとの頻度（混合戦略） ----------
+   点数をもとにした目安。85点以上の動作だけを混ぜる（ベストに「僅差」と書いてある問題は、2番目の動作も混ぜる）。
+   混ざらない動作は 0%。点数が高い動作ほど割合を多くして、5%きざみで合計100にする。
+   you＝自分の動作（{k:"F"/"C"/"B"/"A", a:額}）。用意した額の範囲から外れたベットは、別の動作として 0% で並べる */
+function freqOf(s,you){
+  const L=[],w=s.fa>0?"レイズ":"ベット",bs=s.bd.slice().sort((a,b)=>a[0]-b[0]),red=[["#d8343f"],["#ee7a7f","#b3222d"],["#ee7a7f","#d8343f","#8a1420"]][Math.min(bs.length,3)-1];
+  if(s.tc>0)L.push({k:"F",n:"フォールド",v:s.fo,c:"#6b6b75"});
+  L.push(s.tc>0?{k:"C",n:"コール",v:s.ca,c:"#2fa866"}:{k:"C",n:"チェック",v:s.ch,c:"#2fa866"});
+  bs.forEach(([lo,hi,v],i)=>L.push({k:"B",n:`${w} ${lo}〜${hi}`,v,lo,hi,c:red[Math.min(i,2)]}));
+  if(s.mx>s.fa)L.push({k:"A",n:"オールイン",v:s.ai,c:"#6d0f19"});
+  const top=L.map(x=>x.v).sort((a,b)=>b-a),th=/僅差/.test(s.best)?Math.min(85,top[1]):85,M=L.filter(x=>x.v>=th),T=M.reduce((t,x)=>t+x.v-65,0);
+  L.forEach(x=>x.p=x.v>=th?Math.max(5,Math.round((x.v-65)/T*20)*5):0);
+  M.reduce((a,b)=>b.p>a.p?b:a).p+=100-L.reduce((t,x)=>t+x.p,0);
+  if(you){
+    let m=you.k==="B"?L.find(x=>x.k==="B"&&you.a>=x.lo&&you.a<=x.hi):L.find(x=>x.k===you.k);
+    if(!m)L.push(m={k:"B",n:`${w} ${you.a}`,p:0,c:"#d8343f"});
+    m.you=true;
+  }
+  return L;
+}
+/* 記録に残っている「あなた：レイズ 24」などの文から、動作を読む */
+function actOf(s,label){
+  const a=+(label.match(/\d+/)||[0])[0];
+  return/^フォールド/.test(label)?{k:"F"}:/^(コール|チェック)/.test(label)?{k:"C"}:/^オールイン/.test(label)?{k:"A"}:{k:"B",a};
+}
+function freqHTML(s,label){
+  const L=freqOf(s,actOf(s,label)),on=L.filter(x=>x.p>0),me=L.find(x=>x.you),yo=x=>x.you?' class="yo"':"";
+  return`<div class="fq"><p class="lb">この場面での頻度（目安）</p><div class="fqb">${on.map(x=>`<i${yo(x)} style="width:${x.p}%;background:${x.c}">${x.p>=10?x.p+"%":""}</i>`).join("")}</div><div class="fql">${L.filter(x=>x.p>0||x.you).map(x=>`<span${yo(x)}><u style="background:${x.c}"></u>${x.n} ${x.p}%${x.you?"<b>あなた</b>":""}</span>`).join("")}</div><p class="fqn">${me.p>0?(on.length>1?"混ざっている動作は、どれを選んでも正しい選択です。":"一番よい動作を選べています。"):"この場面では、ふつう選ばない動作です。"}</p></div>`;
+}
+
 /* =====================================================================
    5. 画面
    ===================================================================== */
@@ -709,7 +739,7 @@ function show(){
 function finish(label,v,btn){
   done=true;const s=cur;tot+=v;
   BTN.forEach(x=>$(x).disabled=true);$(btn).style.border="2px solid var(--border-accent)";
-  $("res").innerHTML=`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:13px;color:var(--text-secondary)">${label}</span><span style="font-size:24px;font-weight:500;color:${col(v)}">${v}点</span></div><p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px">ベスト：${s.best}</p><p style="font-size:14px;line-height:1.7">${s.e}</p>`;
+  $("res").innerHTML=`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:13px;color:var(--text-secondary)">${label}</span><span style="font-size:24px;font-weight:500;color:${col(v)}">${v}点</span></div>${freqHTML(s,label)}<p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px">ベスト：${s.best}</p><p style="font-size:14px;line-height:1.7">${s.e}</p>`;
   hist.unshift({id:s.id,label,v,at:Date.now()});save();renderHist();
   $("tot").textContent=`合計 ${tot}点`;
   $("next").textContent=i<Q.length-1?"次のハンドへ":"結果を見る";$("next").style.display="block";
@@ -720,7 +750,7 @@ function renderHist(){
   $("diag").style.display=hist.length?"block":"none";
   $("hist").innerHTML=hist.map(x=>{const s=byId[x.id];
     const b=s.b.map(c=>card(c,1)).join("")||'<span style="font-size:13px;color:var(--text-muted)">なし（プリフロップ）</span>';
-    return `<details><summary><span style="color:${col(x.v)};font-weight:500">${x.v}点</span>　${s.h.join(" ")}　${s.st}<br><span style="font-size:13px;color:var(--text-secondary)">あなた：${x.label}</span></summary><div style="margin-top:8px"><p class="lb">ボード</p><div style="margin-bottom:8px">${b}</div><p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">${s.pos}・相手 ${s.opp}・ポット ${s.pot}</p><div class="pt-story mini">${s.story?storyHTML(s,s.story.ev.length-1):""}</div><p style="font-size:14px;line-height:1.6;margin:0 0 6px">${s.t}</p><p style="font-size:13px;margin:0 0 4px">ベスト：${s.best}</p><p style="font-size:14px;line-height:1.7;color:var(--text-secondary)">${s.e}</p></div></details>`}).join("");
+    return `<details><summary><span style="color:${col(x.v)};font-weight:500">${x.v}点</span>　${s.h.join(" ")}　${s.st}<br><span style="font-size:13px;color:var(--text-secondary)">あなた：${x.label}</span></summary><div style="margin-top:8px"><p class="lb">ボード</p><div style="margin-bottom:8px">${b}</div><p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">${s.pos}・相手 ${s.opp}・ポット ${s.pot}</p><div class="pt-story mini">${s.story?storyHTML(s,s.story.ev.length-1):""}</div><p style="font-size:14px;line-height:1.6;margin:0 0 6px">${s.t}</p><p style="font-size:13px;margin:0 0 4px">ベスト：${s.best}</p>${freqHTML(s,x.label)}<p style="font-size:14px;line-height:1.7;color:var(--text-secondary)">${s.e}</p></div></details>`}).join("");
 }
 
 /* =====================================================================
@@ -784,7 +814,7 @@ $("reset").onclick=()=>{if(!confirm("出題済みの記録と履歴をすべて�
 
 /* 外部から使えるようにする（任意） */
 window.PokerTrainer=Object.assign(window.PokerTrainer||{},{
-  hands:HANDS,
+  hands:HANDS,freqOf,actOf,
   getHistory:()=>hist.map(x=>({...x,hand:byId[x.id]})),
   getDiagnosisText:()=>hist.length?buildDiagnosisText():"",
   reset:()=>{seen=[];hist=[];save();renderHist();start()}
@@ -1085,6 +1115,17 @@ renderHist();start();
 #poker-trainer.hands-mode #hf-again:not([hidden]){display:block;margin-top:6px}
 #poker-trainer #hf-again .hf-see{width:100%;min-height:48px;font-size:16px;background:linear-gradient(180deg,#ff545a,#e0262d 55%,#c11b21);color:#fff}
 #poker-trainer.hands-mode.hf-answered #pt-ctl{display:none!important}
+/* ===== 動作ごとの頻度の棒（結果のページと「見返す」。本体のハンド評価と同じ見た目） ===== */
+#poker-trainer .fq{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+#poker-trainer .fqb{display:flex;gap:3px;height:32px;margin-top:6px}
+#poker-trainer .fqb i{display:flex;align-items:center;justify-content:center;min-width:5px;border-radius:4px;color:#fff;font-size:14px;font-weight:800;font-style:normal;text-shadow:0 1px 1px rgba(0,0,0,.55)}
+#poker-trainer .fqb .yo{box-shadow:0 0 0 2px #fff}
+#poker-trainer .fql{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;font-size:12.5px;color:#cfc8c0}
+#poker-trainer .fql span{display:flex;align-items:center;gap:5px}
+#poker-trainer .fql u{width:11px;height:11px;border-radius:3px}
+#poker-trainer .fql .yo{color:#fff;font-weight:700}
+#poker-trainer .fql b{padding:0 6px;border-radius:5px;background:#fff;color:#111;font-size:11px}
+#poker-trainer .fqn{margin:8px 0 0;font-size:13px;line-height:1.6}
 /* ===== 練習モードのメニュー ===== */
 #poker-trainer.m-menu>:not(.pt-top):not(.pt-title):not(#pt-menu){display:none!important}
 #poker-trainer.pf-mode>:not(.pt-top):not(.pt-sub):not(#pf-drill):not(#pf-rs){display:none!important}
